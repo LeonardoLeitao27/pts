@@ -43,7 +43,7 @@ pre{background:#0c1117;border:1px solid var(--line);border-radius:8px;padding:12
 .soremoto{display:none}.remoto .soremoto{display:block}.remoto select.soremoto{display:inline-block}
 nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.remoto nav [data-t=con],.remoto .soprincipal,.remoto #bSair{display:none}
 
-.seg{display:inline-flex;background:#0c1117;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin:0 0 14px}.seg button{background:transparent;color:var(--mut);padding:7px 14px}.seg button.on{background:var(--acc);color:#fff}
+.seg.hide{display:none}.seg{display:inline-flex;background:#0c1117;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin:0 0 14px}.seg button{background:transparent;color:var(--mut);padding:7px 14px}.seg button.on{background:var(--acc);color:#fff}
 .mapaTop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.chk{display:flex;gap:8px;align-items:center;margin:0;cursor:pointer;color:var(--tx)}.chk input{width:auto}
 .mapaGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:14px}.mapaGrid .card{margin:0}
 .gr .gr-vaga.rsv rect.c{stroke:#22d3ee;stroke-width:1.6;stroke-dasharray:3 2}.gr .gr-vaga.rsv.sel rect.c{stroke:#fbbf24;stroke-width:2.4;stroke-dasharray:none}
@@ -51,6 +51,60 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
 .chip{display:inline-block;background:#12263d;border:1px solid #1d4a73;color:#9ad7ff;border-radius:99px;padding:2px 9px;font-size:12px;margin:1px 3px 1px 0;white-space:nowrap}
 .vagaItem{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;margin:0;color:var(--tx);font-size:14px}.vagaItem input{width:auto}.vagaGrp{padding:5px 8px;background:#0c1117;color:var(--mut);font-size:12px;font-weight:700;position:sticky;top:0}
 .evl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.dono{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* ===== Versão do GitHub Pages: só consulta e cadastro de placas, compacta no celular ===== */
+.pgoff,.soprincipal,nav [data-t=con],nav [data-t=cfg],#bTroca,#bSair,#conInfo,header .dot,#vistaSeg,#vMapa,#sentAviso,#impCard,#parCard,#cPlan{display:none!important}
+#vLista{display:block!important}
+#pgMenu{display:none}
+#t-cap table th:nth-child(6),#t-cap table td:nth-child(6),#t-his table th:nth-child(5),#t-his table td:nth-child(5){display:none}
+@media(max-width:760px){
+ body{font-size:15px}
+ main{padding:12px}
+ header{padding:10px 12px;gap:8px;position:sticky;top:0;z-index:40}
+ header b{font-size:16px}
+ #pgMenu{display:inline-flex;align-items:center;gap:6px;margin-left:auto;background:#243040;padding:9px 14px;border-radius:10px}
+ nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;margin:0;padding:8px;gap:4px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 12px 24px #0008}
+ body.pgMenu nav{display:flex}
+ nav button{text-align:left;padding:14px 16px;font-size:16px}
+ .stats{gap:8px}.stats .stat{min-width:0;flex:1 1 30%;padding:9px 11px}.stat b{font-size:21px}
+ .bar{gap:8px}.bar input,.bar select{max-width:none;flex:1 1 100%}
+ .busca{gap:8px}.busca input{max-width:none;flex:1 1 100%}
+ .row>*{flex:1 1 100%;min-width:0}
+ .row button{min-height:44px}
+ input,select{padding:12px;font-size:16px}
+ .card{padding:14px}
+ .ultima{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}.ultima .placa{font-size:28px;padding:4px 12px}.ultima b{font-size:20px}.ultima img{width:100%!important;height:auto!important;max-height:190px}
+ table{background:transparent;border-radius:0}
+ thead{display:none}
+ table,tbody{display:block;width:100%}
+ tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:12px}
+ tbody td{display:block;border:0;padding:0;white-space:normal!important;min-width:0!important}
+ tbody td[colspan]{flex:1 1 100%}
+ tr.ok td:first-child,tr.nok td:first-child,tr.vis td:first-child,tr.erro td:first-child{box-shadow:none}
+ tr.ok{border-left:4px solid var(--ok)}tr.nok{border-left:4px solid var(--bad)}
+ .placa{font-size:19px}
+ /* capturas */
+ #tb td:nth-child(1){order:0}#tb td:nth-child(1):empty{display:none}#tb img.th{width:96px;height:54px}
+ #tb td:nth-child(2){order:1}#tb td:nth-child(5){order:2;margin-left:auto}
+ #tb td:nth-child(3){order:3;flex:1 1 100%;color:var(--mut);font-size:13px}
+ #tb td:nth-child(4){order:4;flex:1 1 100%;color:var(--mut);font-size:13px}
+ #tb td:nth-child(7){order:5;flex:1 1 100%;font-weight:600}#tb td:nth-child(8){display:none}
+ /* histórico */
+ #hTb td:nth-child(1){order:0}#hTb td:nth-child(1) img{width:84px;height:48px}
+ #hTb td:nth-child(3){order:1}#hTb td:nth-child(4){order:2;margin-left:auto}
+ #hTb td:nth-child(2){order:3;flex:1 1 100%;color:var(--mut);font-size:13px}
+ #hTb td:nth-child(6){order:4;flex:1 1 100%;font-weight:600}#hTb td:nth-child(7){order:5;flex:1 1 100%;color:var(--mut);font-size:13px}
+ /* veículos */
+ #tv td:nth-child(1){order:0}#tv td:nth-child(2){order:1;flex:1 1 100%;font-weight:600;font-size:16px}
+ #tv td:nth-child(3){order:2;flex:1 1 100%;color:var(--mut);font-size:13px}#tv td:nth-child(3):before{content:"Sala: "}
+ #tv td:nth-child(4){order:3;flex:1 1 100%}
+ #tv td:nth-child(5){order:4;flex:1 1 100%;display:flex;gap:8px}#tv td:nth-child(5) button{flex:1;min-height:42px}
+ /* salas */
+ #sTb td:nth-child(1){flex:1 1 100%;font-size:17px;font-weight:700}#sTb td:nth-child(2),#sTb td:nth-child(3){flex:1 1 100%}
+ #sTb td:nth-child(4){flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}#sTb td:nth-child(4) button{flex:1;min-height:42px}
+ .modal .card{width:94vw;max-height:92vh;overflow:auto}
+ #bAdd{flex:1 1 100%!important;min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -76,16 +130,16 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
 <div id="dlg" class="modal hide"><div class="card"><h3 id="dlgTit"></h3><div id="dlgCorpo"></div><div class="row" style="margin-top:16px"><button id="dlgOk">Salvar</button><button class="sec" id="dlgNo">Cancelar</button></div></div></div>
 
 <div id="app" class="hide">
-  <header><b>🚗 Controle de Placas</b><span class="mut"><span class="dot"></span><span id="conInfo"></span></span>
+  <header><b>🚗 Controle de Placas</b><button id="pgMenu" type="button" aria-label="Abrir o menu">☰ <span id="pgTab">Capturas</span></button><span class="mut"><span class="dot"></span><span id="conInfo"></span></span>
     <nav><button data-t="cap" class="on">Capturas</button><button data-t="his">Histórico</button><button data-t="vei">Veículos cadastrados</button><button data-t="sal">Salas</button><button data-t="con">Conexão</button><button data-t="cfg">⚙ Configurações</button><button id="bTroca">Trocar modo</button><button id="bSair">Sair</button></nav></header>
   <main>
     <div id="aviso" class="err hide" style="margin:0 0 14px"></div>
     <section id="t-cap">
       <div id="ultima" class="hide"></div>
-      <div class="stats"><div class="stat"><b id="sTot">0</b><span id="sTotL">leituras hoje</span></div><div class="stat"><b id="sOk" style="color:var(--ok)">0</b><span>cadastradas</span></div><div class="stat"><b id="sBad" style="color:var(--bad)">0</b><span>não cadastradas</span></div><div class="stat"><b id="sVis" style="color:#fbbf24">0</b><span>visitantes</span></div><div class="stat"><b id="sErr" style="color:#94a3b8">0</b><span>erros de leitura</span></div></div>
+      <div class="stats"><div class="stat"><b id="sTot">0</b><span id="sTotL">leituras hoje</span></div><div class="stat"><b id="sOk" style="color:var(--ok)">0</b><span>cadastradas</span></div><div class="stat"><b id="sBad" style="color:var(--bad)">0</b><span>não cadastradas</span></div><div class="stat pgoff"><b id="sVis" style="color:#fbbf24">0</b><span>visitantes</span></div><div class="stat pgoff"><b id="sErr" style="color:#94a3b8">0</b><span>erros de leitura</span></div></div>
       <div class="seg" id="vistaSeg"><button data-v="lista" class="on">📋 Lista</button><button data-v="mapa">🗺️ Mapa das garagens</button></div>
       <div id="vLista">
-      <div class="bar"><select id="periodo" title="Quais leituras mostrar"><option value="hoje">Só hoje</option><option value="recentes">300 mais recentes</option></select><input id="busca" placeholder="Buscar placa…"><select id="filtro"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option><option value="visitantes">Só visitantes</option><option value="erros">Só erros de leitura</option></select><button class="sec soprincipal" id="bLimpar">Limpar histórico</button></div>
+      <div class="bar"><select id="periodo" title="Quais leituras mostrar"><option value="hoje">Só hoje</option><option value="recentes">300 mais recentes</option></select><input id="busca" placeholder="Buscar placa…"><select id="filtro"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option></select><button class="sec soprincipal" id="bLimpar">Limpar histórico</button></div>
       <div id="sentAviso" class="err hide" style="margin:8px 0"></div>
       <table><thead><tr><th>Imagem</th><th>Placa</th><th>Data / hora</th><th>Câmera</th><th>Situação</th><th>Sentido</th><th>Cadastro</th><th></th></tr></thead><tbody id="tb"></tbody></table>
       <p class="mut" id="vazio"></p>
@@ -99,9 +153,9 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
     </section>
     <section id="t-his" class="hide">
       <div class="card"><h3>Histórico de passagens</h3>
-        <p class="mut">Cada leitura é gravada num arquivo de texto por dia, na pasta <code>data\registros</code>. Aqui você filtra por dia e por placa.</p>
-        <div class="row"><div><label>De</label><input type="date" id="hDe"></div><div><label>Até</label><input type="date" id="hAte"></div><div><label>Placa (opcional)</label><input id="hP" placeholder="ABC1D23"></div><div><label>Situação</label><select id="hS"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option><option value="visitantes">Só visitantes</option><option value="erros">Só erros de leitura</option></select></div></div>
-        <div class="row" style="margin-top:12px"><button id="hB">Buscar</button><button class="sec" id="hHoje">Hoje</button><button class="sec" id="hCsv">Baixar planilha (CSV)</button><button class="sec" id="hTxt">Baixar o .txt do dia "De"</button></div></div>
+        <p class="mut">Filtre por dia e por placa.</p>
+        <div class="row"><div><label>De</label><input type="date" id="hDe"></div><div><label>Até</label><input type="date" id="hAte"></div><div><label>Placa (opcional)</label><input id="hP" placeholder="ABC1D23"></div><div><label>Situação</label><select id="hS"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option></select></div></div>
+        <div class="row" style="margin-top:12px"><button id="hB">Buscar</button><button class="sec" id="hHoje">Hoje</button><button class="sec" id="hCsv">Baixar planilha (CSV)</button><button class="sec pgoff" id="hTxt">Baixar o .txt do dia "De"</button></div></div>
       <p id="hRes" class="mut"></p>
       <table><thead><tr><th>Foto</th><th>Data e hora</th><th>Placa</th><th>Situação</th><th>Sentido</th><th>Nome / unidade</th><th>Câmera</th></tr></thead><tbody id="hTb"></tbody></table>
     </section>
@@ -117,19 +171,19 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
   <div class="row"><button id="rEnv">⬆️ Enviar a minha relação para o outro</button><button class="sec" id="rTraz">⬇️ Trazer a relação de lá</button></div><p id="rMsg" class="mut" style="margin:10px 0 0"></p></div></details>
   <div class="busca"><select id="vVer" class="soremoto" style="max-width:300px"><option value="local">Lista DESTE computador (editável)</option><option value="principal">Lista do PC principal (só leitura)</option></select><input id="vBusca" placeholder="🔍 Pesquisar placa, sala, vaga ou empresa…" autocomplete="off"><div class="stat" style="min-width:0;padding:8px 16px"><b id="vCont" style="font-size:22px">0</b><span id="vContT">placas cadastradas</span></div></div>
       <div class="row soprincipal" style="margin:0 0 10px"><span class="mut" style="align-self:center">Salas:</span><button class="sec" id="vAuto" style="flex:0 0 auto">🏢 Preencher a sala pelo apto citado no cadastro</button><span class="mut" id="vAutoR" style="align-self:center"></span></div>
-      <div class="row" style="margin:0 0 10px"><span class="mut" style="align-self:center">Salvar todas as placas cadastradas:</span><button class="sec" id="vXl" style="flex:0 0 auto">⬇️ Excel (.xlsx)</button><button class="sec" id="vCs" style="flex:0 0 auto">⬇️ CSV</button></div>
+      <div class="row pgoff" style="margin:0 0 10px"><span class="mut" style="align-self:center">Salvar todas as placas cadastradas:</span><button class="sec" id="vXl" style="flex:0 0 auto">⬇️ Excel (.xlsx)</button><button class="sec" id="vCs" style="flex:0 0 auto">⬇️ CSV</button></div>
       <table><thead><tr><th>Placa</th><th>Nome / unidade</th><th>Sala</th><th>Vagas</th><th></th></tr></thead><tbody id="tv"></tbody></table>
     </section>
     <section id="t-sal" class="hide">
       <div class="card"><h3>Salas e vagas</h3>
-        <p class="mut" style="margin:0 0 10px">Cada sala tem as suas vagas. Depois é só informar a <b>sala de cada placa</b> (aba Veículos cadastrados): as vagas da sala passam a ser do carro. As vagas que ainda não têm sala (as do G3, por exemplo) você associa aqui, abrindo a sala e marcando as vagas dela. Esta relação é <b>deste computador</b>; para levar ao outro, use "Sincronizar" na aba Veículos.</p>
+        <p class="mut pgoff" style="margin:0 0 10px">Cada sala tem as suas vagas. Depois é só informar a <b>sala de cada placa</b> (aba Veículos cadastrados): as vagas da sala passam a ser do carro. As vagas que ainda não têm sala (as do G3, por exemplo) você associa aqui, abrindo a sala e marcando as vagas dela. Esta relação é <b>deste computador</b>; para levar ao outro, use "Sincronizar" na aba Veículos.</p>
         <div class="row"><input id="sBusca" placeholder="🔍 Filtrar sala, vaga ou placa…" autocomplete="off"><select id="sFiltro" style="max-width:220px"><option value="todas">Todas as salas</option><option value="semvaga">Salas sem vaga</option><option value="comvaga">Salas com vaga</option><option value="semplaca">Salas sem placa</option><option value="vinc">Salas vinculadas</option></select><input id="sNova" placeholder="Nova sala (ex.: 1100)" style="max-width:200px" autocomplete="off"><button class="sec" id="sAdd" style="flex:0 0 auto">Adicionar sala</button></div>
         <p class="mut" id="sResumo" style="margin:10px 0 0"></p></div>
       <table><thead><tr><th>Sala</th><th>Vagas</th><th>Placas</th><th></th></tr></thead><tbody id="sTb"></tbody></table>
       <div class="card" id="sSem" style="margin-top:16px"></div>
     </section>
     <section id="t-cfg" class="hide">
-      <div class="card"><h3>🧭 Sentido do carro (entrando / saindo)</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="slOn" style="width:auto"> Ler o sentido neste computador quando o PC principal não tiver lido</label><p class="mut" id="slInfo" style="margin:8px 0 0"></p></div>
+      <div class="card"><h3>🧭 Sentido do carro (entrando / saindo)</h3><p class="mut" id="rcRem" style="margin:0 0 10px"></p><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="slOn" style="width:auto"> Ler o sentido neste computador quando o PC principal não tiver lido</label><p class="mut" id="slInfo" style="margin:8px 0 0"></p></div>
     </section>
     <section id="t-con" class="hide">
       <div class="card"><h3>Câmeras LPR (leitura direta, ao vivo)</h3>
@@ -180,6 +234,10 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
         <p class="mut">Permite abrir este painel de outro aparelho que esteja na mesma rede do Radmin VPN. Sem senha definida, <b>só este PC</b> consegue abrir. Quem acessa de fora digita qualquer usuário e esta senha.</p>
         <div class="row"><input id="aS" type="password" placeholder="Nova senha de acesso (mín. 8 caracteres)"><button id="aD" style="flex:0 0 auto">Definir senha</button><button id="aR" class="sec" style="flex:0 0 auto">Desativar acesso pela rede</button></div>
         <p id="aSt" class="mut" style="margin-top:10px"></p></div>
+      <div class="card soprincipal"><h3>🧭 Sentido do carro e mapa das garagens</h3>
+        <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="rcSent" style="width:auto"> Ler o sentido do carro (entrando / saindo)</label>
+        <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" id="rcMapa" style="width:auto"> Mostrar o mapa dos carros nas garagens</label>
+        <p class="mut" id="rcInfo" style="margin:8px 0 0">Desmarcando aqui, o sentido e o mapa também somem nos computadores de monitoramento e no acesso de fora. Sem o sentido, o mapa não funciona. Fica salvo ao marcar/desmarcar.</p></div>
       <div class="card"><h3>Acesso de qualquer lugar (site no GitHub Pages)</h3>
         <p class="mut">Para abrir o sistema por um site seu (ex.: <code>https://seuusuario.github.io</code>) a partir do celular ou de outro PC, informe aqui o endereço desse site. Só os sites listados conseguem se conectar, e mesmo assim só com a <b>senha de acesso</b> acima. No PC principal, rode <code>tailscale funnel --bg PORTA</code> para obter o endereço HTTPS (veja o LEIA-ME). Use uma senha longa.</p>
         <div class="row"><input id="oT" placeholder="https://seuusuario.github.io" autocomplete="off"><button id="oS" style="flex:0 0 auto">Salvar</button></div>
@@ -250,7 +308,7 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
  new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')cuidar(m.target);else m.addedNodes.forEach(varrer);})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
  document.addEventListener('DOMContentLoaded',()=>{
   if(!c)tela();
-  const nav=document.querySelector('header nav');if(nav){const b=document.createElement('button');b.textContent='Trocar servidor';b.onclick=()=>{if(confirm('Sair deste servidor e informar outro endereço/senha?'))CP.sair();};nav.appendChild(b);
+  const nav=document.querySelector('header nav');if(nav){const b=document.createElement('button');b.textContent='Sair deste servidor';b.onclick=()=>{if(confirm('Sair deste servidor e informar outro endereço/senha?'))CP.sair();};nav.appendChild(b);
    const tr=document.getElementById('bTroca');if(tr)tr.style.display='none';}
  });
 })();
@@ -260,7 +318,7 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
 const $=id=>document.getElementById(id),api=(m,p,b)=>fetch(p,{method:m,headers:{'content-type':'application/json'},body:b==null?undefined:(typeof b==='string'?b:JSON.stringify(b))}).then(r=>r.json());
 const src=i=>{const p=i.startsWith('foto:')?'/api/foto?f='+encodeURIComponent(i.slice(5)):'/api/img?u='+encodeURIComponent(i);return window.CP_REMOTO?CP.GIF+'#'+p:p;};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sentTag=(c,on)=>!c.cadastrada?'':c.sentido==='entrando'?`<span class="tag ent" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↘ ENTRANDO</span>`:c.sentido==='saindo'?`<span class="tag sai" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↖ SAINDO</span>`:c.sentido==='falha'?`<span class="tag ind" title="${esc(c.sentidoErro||'')}">⚠ FALHA</span>`:c.sentido==='indefinido'?`<span class="tag ind" title="${Math.round((c.sentidoConf||0)*100)}% de certeza (abaixo de 80%)${c.sentidoLocal?' · lido neste computador':''}">? INDEFINIDO</span>`:(on&&c.cadastrada&&c.ts&&Date.now()-c.ts<120000?'<span class="mut">analisando…</span>':'');
+const sentTag=(c,on)=>'';const _sentTagOrig=(c,on)=>!c.cadastrada?'':c.sentido==='entrando'?`<span class="tag ent" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↘ ENTRANDO</span>`:c.sentido==='saindo'?`<span class="tag sai" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↖ SAINDO</span>`:c.sentido==='falha'?`<span class="tag ind" title="${esc(c.sentidoErro||'')}">⚠ FALHA</span>`:c.sentido==='indefinido'?`<span class="tag ind" title="${Math.round((c.sentidoConf||0)*100)}% de certeza (abaixo de 80%)${c.sentidoLocal?' · lido neste computador':''}">? INDEFINIDO</span>`:(on&&c.cadastrada&&c.ts&&Date.now()-c.ts<120000?'<span class="mut">analisando…</span>':'');
 const junta=(n,o)=>esc(n)+(o&&!String(n||'').includes(o)?' · '+esc(o):'');
 const fmt=ts=>new Date(ts).toLocaleString('pt-BR');
 let vistos=new Set(),primeira=true,estado={},listaCap=[],vCache=[];
@@ -293,13 +351,13 @@ $('bEntrar').onclick=async()=>{const b=$('bEntrar');b.disabled=true;b.textConten
 $('bCam').onclick=async()=>{await api('POST','/api/login',{soCameras:true});vistos=new Set();primeira=true;init();};
 $('bDemo').onclick=async()=>{await api('POST','/api/login',{demo:true});vistos=new Set();primeira=true;init();};
 $('bSair').onclick=async()=>{await api('POST','/api/logout');vistos=new Set();primeira=true;init();};
-document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-t]').forEach(x=>x.classList.toggle('on',x===b));['cap','his','vei','sal','con','cfg'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='vei')carregarVeic();if(b.dataset.t==='sal')carregarSalas();if(b.dataset.t==='cfg')carregarSl();});
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-t]').forEach(x=>x.classList.toggle('on',x===b));['cap','his','vei','sal','con','cfg'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='vei')carregarVeic();if(b.dataset.t==='sal')carregarSalas();if(b.dataset.t==='cfg')carregarSl();if(b.dataset.t==='con')carregarRc();});
 
 async function atualizar(){if(!estado.conectado)return;
   const f=$('filtro').value,per=$('periodo').value;const r=await api('GET','/api/capturas?status='+f+'&periodo='+per+'&q='+encodeURIComponent($('busca').value));
   if(!r.lista){$('aviso').textContent=r.erro||'Sem resposta do sistema.';$('aviso').classList.remove('hide');return;}
   {const a=$('sentAviso'),m=r.sentidoOn===undefined?'Este computador (ou o principal que você está vendo) está numa versão sem a detecção de sentido. Atualize os arquivos.':(r.sentidoMsg||'');a.textContent=m?'🧭 Sentido: '+m:'';a.classList.toggle('hide',!m);}
-  listaCap=r.lista;$('sTot').textContent=r.total;$('sTotL').textContent=per==='hoje'?'leituras hoje':'leituras (recentes)';$('sOk').textContent=r.cadastradas;$('sVis').textContent=r.visitantes||0;$('sErr').textContent=r.erros||0;$('sBad').textContent=r.total-r.cadastradas-(r.visitantes||0)-(r.erros||0);
+  aplicarRecursos(r.recursos);listaCap=r.lista;$('sTot').textContent=r.total;$('sTotL').textContent=per==='hoje'?'leituras hoje':'leituras (recentes)';$('sOk').textContent=r.cadastradas;$('sVis').textContent=r.visitantes||0;$('sErr').textContent=r.erros||0;$('sBad').textContent=r.total-r.cadastradas-(r.visitantes||0)-(r.erros||0);
   const estilo=c=>c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok';
   const botoes=(c,peq)=>c.cadastrada?'':(c.visitante||c.erro)?`<button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="desfazerVis(this.dataset.id)">Desfazer</button>`:`<button class="peq soprincipal" data-id="${esc(c.id)}" onclick="abrirVis(this.dataset.id)">👤 Visitante</button> <button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button>`;
   const detalhe=c=>c.cadastrada?junta(c.nome,c.obs):c.visitante?'Visita à sala '+esc(c.visitante.sala)+(c.visitante.obs?' · '+esc(c.visitante.obs):''):c.erro?'Erro de leitura'+(c.erroObs?' · '+esc(c.erroObs):''):'—';
@@ -317,9 +375,17 @@ async function atualizar(){if(!estado.conectado)return;
 setInterval(atualizar,3000);$('busca').oninput=atualizar;$('filtro').onchange=atualizar;
 $('bLimpar').onclick=async()=>{if(confirm('Apagar o histórico de leituras guardado aqui? (O cadastro de veículos não é afetado.)')){await api('DELETE','/api/capturas');vistos=new Set();atualizar();}};
 
+const semSentCss=document.createElement('style');semSentCss.textContent='.semSent th:nth-child(6),.semSent td:nth-child(6){display:none}';document.head.appendChild(semSentCss);
+function aplicarRecursos(rc){if(!rc)return;window.recOff=rc.sentido===false;const sent=rc.sentido!==false,mapa=rc.mapa!==false&&sent;
+  const tb=$('tb')&&$('tb').closest('table');if(tb)tb.classList.toggle('semSent',!sent);
+  $('vistaSeg').classList.toggle('hide',!mapa);if(!mapa&&!$('vMapa').classList.contains('hide'))vistaCap('lista');}
+async function carregarRc(){const r=await api('GET','/api/recursos');if(r.sentido===undefined)return;
+  $('rcSent').checked=!!r.sentido;$('rcMapa').checked=!!r.mapa&&!!r.sentido;$('rcSent').disabled=rem_();$('rcMapa').disabled=!r.sentido||rem_();$('rcRem').textContent='No PC principal: sentido '+(r.sentido?'ligado':'desligado')+' · mapa '+(r.mapa&&r.sentido?'ligado':'desligado')+(rem_()?'. Só o PC principal altera isso (aba Conexão).':'.');aplicarRecursos(r);}
+$('rcSent').onchange=async()=>{await api('POST','/api/recursos',{sentido:$('rcSent').checked});garSigV=garSigE='';await carregarRc();};
+$('rcMapa').onchange=async()=>{await api('POST','/api/recursos',{mapa:$('rcMapa').checked});await carregarRc();};
 const rem_=()=>estado.modo==='remoto',verLocal=()=>rem_()&&$('vVer').value==='local',soLeitura=()=>rem_()&&$('vVer').value==='principal';
-async function carregarSl(){const r=await api('GET','/api/sentidolocal');if(r.ativo===undefined)return;$('slOn').checked=!!r.ativo;
-  $('slInfo').textContent=!r.ativo?'Desmarcado: o sentido mostrado é só o que o PC principal leu.':r.pronto?'Ativo: este computador analisa as fotos que o principal não classificou. Nunca troca o que o principal já leu.':'Marcado, mas não funciona ainda: '+r.motivo;}
+async function carregarSl(){carregarRc();const r=await api('GET','/api/sentidolocal');if(r.ativo===undefined)return;$('slOn').checked=!!r.ativo;
+  $('slInfo').textContent=(window.recOff)?'Desligado no PC principal: o sentido não é lido em nenhum computador.':!r.ativo?'Desmarcado: o sentido mostrado é só o que o PC principal leu.':r.pronto?'Ativo: este computador analisa as fotos que o principal não classificou. Nunca troca o que o principal já leu.':'Marcado, mas não funciona ainda: '+r.motivo;}
 $('slOn').onchange=async()=>{await api('POST','/api/sentidolocal',{ativo:$('slOn').checked});carregarSl();};
 async function carregarVeic(){carregarCplan();
   $('addCard').classList.toggle('hide',soLeitura());$('impCard').classList.toggle('hide',soLeitura());
@@ -380,7 +446,7 @@ $('bTest').onclick=async()=>{if(estado.demo)return alert('Conecte a um servidor 
 $('bSave').onclick=async()=>{const r=await api('POST','/api/config',{method:$('cM').value,path:$('cP').value,body:$('cB').value});mostrar(r.ultimaConsulta||r);atualizar();};
 async function carregarCam(){const l=await api('GET','/api/cameras');
   $('mLista').innerHTML=l.map(c=>`<div class="card" style="margin:0 0 8px;padding:10px;display:flex;gap:10px;align-items:center"><span><span class="dotc ${c.estado||''}"></span><b>${esc(c.nome)}</b> · ${esc(c.host)} · ${esc(c.user)}<div class="mut">${c.estado==='online'?'Conectada, aguardando leituras'+(c.ultimo?' · último sinal '+fmt(c.ultimo):''):esc(c.msg||c.estado||'')}</div></span><label class="mut" style="margin-left:auto;display:flex;gap:6px;align-items:center;white-space:nowrap" title="Quando o carro aparece de FRENTE para esta câmera, ele está entrando ou saindo?">Carro de frente =<select onchange="sentCam('${c.id}',this.value)" style="width:auto;padding:6px"><option value="entrando"${c.frente!=='saindo'?' selected':''}>entrando</option><option value="saindo"${c.frente==='saindo'?' selected':''}>saindo</option></select></label><button class="red" onclick="remCam('${c.id}')">Remover</button></div>`).join('');
-  const se=await api('GET','/api/sentido');$('sentInfo').innerHTML=se.pronto?'🧭 <b>Detecção de sentido ativa</b> (classificador de frente/traseira)'+(se.erro?' · <span style="color:#fca5a5">último erro: '+esc(se.erro)+'</span>':se.ultimo?' · última análise '+fmt(se.ultimo):''):'🧭 Detecção de sentido (entrando/saindo) desligada: '+esc(se.motivo||'');
+  const se=await api('GET','/api/sentido');$('sentInfo').innerHTML=se.desligado?'🧭 Detecção de sentido desligada na aba Conexão.':se.pronto?'🧭 <b>Detecção de sentido ativa</b> (classificador de frente/traseira)'+(se.erro?' · <span style="color:#fca5a5">último erro: '+esc(se.erro)+'</span>':se.ultimo?' · última análise '+fmt(se.ultimo):''):'🧭 Detecção de sentido (entrando/saindo) desligada: '+esc(se.motivo||'');
   const ev=await api('GET','/api/cameras/eventos');$('mEv').textContent=ev.length?ev.map(e=>`${new Date(e.t).toLocaleTimeString('pt-BR')} ${e.cam} ${e.code}/${e.acao} ${e.trecho.slice(0,140)}`).join('\n'):'Nenhum evento recebido ainda. Passe um carro na frente da câmera.';}
 window.sentCam=async(id,f)=>{await api('POST','/api/cameras/sentido',{id,frente:f});};
 window.remCam=async id=>{await api('DELETE','/api/cameras?id='+id);carregarCam();};
@@ -567,6 +633,13 @@ window.abrirVagasSala=sala=>{
   $('dvQ').oninput=des;$('dvLista').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);$('dvCont').textContent=sel.size+(sel.size===1?' vaga marcada':' vagas marcadas');}};des();};
 try{vistaCap(localStorage.getItem('vistaCap')==='mapa'?'mapa':'lista');}catch(e){}
 init();
+</script>
+<script>
+(function(){const b=document.getElementById('pgMenu');if(!b)return;
+ b.onclick=()=>document.body.classList.toggle('pgMenu');
+ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('nav [data-t]');if(x&&x.dataset.t&&!/^(con|cfg)$/.test(x.dataset.t)){document.getElementById('pgTab').textContent=x.textContent.replace('Veículos cadastrados','Veículos');}
+  if(!e.target.closest('header'))document.body.classList.remove('pgMenu');else if(x||e.target.closest('nav button'))document.body.classList.remove('pgMenu');});
+})();
 </script>
 </body>
 </html>
