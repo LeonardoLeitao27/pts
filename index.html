@@ -70,6 +70,11 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
  .bar{gap:8px}.bar input,.bar select{max-width:none;flex:1 1 100%}
  .busca{gap:8px}.busca input{max-width:none;flex:1 1 100%}
  .row>*{flex:1 1 100%;min-width:0}
+ /* histórico: De/Até lado a lado e campos de data com a mesma altura/alinhamento dos outros (o iOS/Android desenham o date diferente) */
+ #t-his .row>div{min-width:0}#t-his .row>div:has(#hDe),#t-his .row>div:has(#hAte){flex:1 1 calc(50% - 5px)}
+ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;height:46px;line-height:1.2;text-align:left;display:block}
+ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+ #t-his label{margin-top:0}
  .row button{min-height:44px}
  input,select{padding:12px;font-size:16px}
  .card{padding:14px}
@@ -83,14 +88,17 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
  tr.ok td:first-child,tr.nok td:first-child,tr.vis td:first-child,tr.erro td:first-child{box-shadow:none}
  tr.ok{border-left:4px solid var(--ok)}tr.nok{border-left:4px solid var(--bad)}
  .placa{font-size:19px}
+ /* sem alinhamento torto: placa à esquerda e situação à direita sempre na MESMA linha (a foto fica numa linha própria acima) */
+ tbody td:empty,tbody td:has(>.dash:only-child){display:none}
+ .tag{font-size:11px;padding:3px 9px}
  /* capturas */
- #tb td:nth-child(1){order:0}#tb td:nth-child(1):empty{display:none}#tb img.th{width:96px;height:54px}
+ #tb td:nth-child(1){order:0;flex:1 1 100%}#tb img.th{width:96px;height:54px;display:block}
  #tb td:nth-child(2){order:1}#tb td:nth-child(5){order:2;margin-left:auto}
  #tb td:nth-child(3){order:3;flex:1 1 100%;color:var(--mut);font-size:13px}
  #tb td:nth-child(4){order:4;flex:1 1 100%;color:var(--mut);font-size:13px}
  #tb td:nth-child(7){order:5;flex:1 1 100%;font-weight:600}#tb td:nth-child(8){display:none}
  /* histórico */
- #hTb td:nth-child(1){order:0}#hTb td:nth-child(1) img{width:84px;height:48px}
+ #hTb td:nth-child(1){order:0;flex:1 1 100%}#hTb td:nth-child(1) img{width:84px;height:48px;display:block}
  #hTb td:nth-child(3){order:1}#hTb td:nth-child(4){order:2;margin-left:auto}
  #hTb td:nth-child(2){order:3;flex:1 1 100%;color:var(--mut);font-size:13px}
  #hTb td:nth-child(6){order:4;flex:1 1 100%;font-weight:600}#hTb td:nth-child(7){order:5;flex:1 1 100%;color:var(--mut);font-size:13px}
@@ -353,14 +361,23 @@ $('bDemo').onclick=async()=>{await api('POST','/api/login',{demo:true});vistos=n
 $('bSair').onclick=async()=>{await api('POST','/api/logout');vistos=new Set();primeira=true;init();};
 document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-t]').forEach(x=>x.classList.toggle('on',x===b));['cap','his','vei','sal','con','cfg'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='vei')carregarVeic();if(b.dataset.t==='sal')carregarSalas();if(b.dataset.t==='cfg')carregarSl();if(b.dataset.t==='con')carregarRc();});
 
+const capKey=()=>$('filtro').value+'|'+$('periodo').value+'|'+$('busca').value;
+let capBusy='',capBusyT=0;
 async function atualizar(){if(!estado.conectado)return;
-  const f=$('filtro').value,per=$('periodo').value;const r=await api('GET','/api/capturas?status='+f+'&periodo='+per+'&q='+encodeURIComponent($('busca').value));
+  const f=$('filtro').value,per=$('periodo').value,key=capKey();
+  if(capBusy===key&&Date.now()-capBusyT<15000)return;   // já há uma consulta igual em andamento (evita empilhar pedidos lentos)
+  capBusy=key;capBusyT=Date.now();let r;
+  try{r=await api('GET','/api/capturas?status='+f+'&periodo='+per+'&q='+encodeURIComponent($('busca').value));}finally{if(capBusy===key)capBusy='';}
+  if(key!==capKey())return;   // o filtro mudou enquanto a resposta vinha: descarta a resposta antiga (senão ela sobrescreve o que foi escolhido agora)
   if(!r.lista){$('aviso').textContent=r.erro||'Sem resposta do sistema.';$('aviso').classList.remove('hide');return;}
   {const a=$('sentAviso'),m=r.sentidoOn===undefined?'Este computador (ou o principal que você está vendo) está numa versão sem a detecção de sentido. Atualize os arquivos.':(r.sentidoMsg||'');a.textContent=m?'🧭 Sentido: '+m:'';a.classList.toggle('hide',!m);}
-  aplicarRecursos(r.recursos);listaCap=r.lista;$('sTot').textContent=r.total;$('sTotL').textContent=per==='hoje'?'leituras hoje':'leituras (recentes)';$('sOk').textContent=r.cadastradas;$('sVis').textContent=r.visitantes||0;$('sErr').textContent=r.erros||0;$('sBad').textContent=r.total-r.cadastradas-(r.visitantes||0)-(r.erros||0);
+  aplicarRecursos(r.recursos);listaCap=r.lista;
+  // contadores: se a lista veio inteira, conta a partir dela (sempre bate com o que está na tela); senão usa os totais do servidor
+  const L=r.lista,inteira=per==='recentes'||L.length>=(r.total||0),nCad=inteira?L.filter(c=>c.cadastrada).length:(r.cadastradas||0),nVis=inteira?L.filter(c=>!c.cadastrada&&c.visitante).length:(r.visitantes||0),nErr=inteira?L.filter(c=>!c.cadastrada&&!c.visitante&&c.erro).length:(r.erros||0),nTot=inteira?L.length:(r.total||0);
+  $('sTot').textContent=nTot;$('sTotL').textContent=per==='hoje'?'leituras hoje':'leituras (recentes)';$('sOk').textContent=nCad;$('sVis').textContent=nVis;$('sErr').textContent=nErr;$('sBad').textContent=Math.max(0,nTot-nCad-nVis-nErr);
   const estilo=c=>c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok';
   const botoes=(c,peq)=>c.cadastrada?'':(c.visitante||c.erro)?`<button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="desfazerVis(this.dataset.id)">Desfazer</button>`:`<button class="peq soprincipal" data-id="${esc(c.id)}" onclick="abrirVis(this.dataset.id)">👤 Visitante</button> <button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button>`;
-  const detalhe=c=>c.cadastrada?junta(c.nome,c.obs):c.visitante?'Visita à sala '+esc(c.visitante.sala)+(c.visitante.obs?' · '+esc(c.visitante.obs):''):c.erro?'Erro de leitura'+(c.erroObs?' · '+esc(c.erroObs):''):'—';
+  const detalhe=c=>c.cadastrada?junta(c.nome,c.obs):c.visitante?'Visita à sala '+esc(c.visitante.sala)+(c.visitante.obs?' · '+esc(c.visitante.obs):''):c.erro?'Erro de leitura'+(c.erroObs?' · '+esc(c.erroObs):''):'<span class="dash">—</span>';
   $('tb').innerHTML=r.lista.map(c=>{const novo=!primeira&&!vistos.has(c.id);vistos.add(c.id);
     const tag=c.cadastrada?'<span class="tag ok">CADASTRADA</span>':c.visitante?'<span class="tag vis">VISITANTE</span>':c.erro?'<span class="tag err">ERRO DE LEITURA</span>':'<span class="tag bad">NÃO CADASTRADA</span>';
     return `<tr class="${estilo(c)} ${novo?'novo':''}"><td>${c.img?`<img class="th" src="${src(c.img)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.remove()">`:''}</td><td><span class="placa">${esc(c.placa)}</span></td><td>${fmt(c.ts)}</td><td>${esc(c.camera)||'—'}</td><td>${tag}</td><td>${sentTag(c,r.sentidoOn)}</td><td>${detalhe(c)}</td><td>${botoes(c)}</td></tr>`}).join('');
@@ -458,7 +475,7 @@ const hoje=()=>new Date().toLocaleDateString('sv');
 const hQ=()=>`de=${$('hDe').value}&ate=${$('hAte').value||$('hDe').value}&placa=${encodeURIComponent($('hP').value)}&status=${$('hS').value==='nao'?'nao':$('hS').value}`;
 async function hBuscar(){const r=await api('GET','/api/historico?'+hQ());
   $('hRes').innerHTML=r.total?`<b>${r.total}</b> passagens · <b>${r.placas}</b> placas diferentes · <span style="color:var(--ok)">${r.cadastradas} cadastradas</span> · <span style="color:#fca5a5">${r.total-r.cadastradas} não cadastradas</span>${r.total>3000?' · mostrando as 3000 mais recentes (a planilha traz todas)':''}`:'Nenhuma passagem encontrada nesse filtro.';
-  $('hTb').innerHTML=r.lista.map(c=>`<tr class="${c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok'}"><td>${c.foto?`<img class="th" src="${src('foto:'+c.foto)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.replaceWith(document.createTextNode('—'))">`:'—'}</td><td>${esc(c.hora)}</td><td><span class="placa">${esc(c.placa)}</span></td><td><span class="tag ${c.cadastrada?'ok':c.visitante?'vis':c.erro?'err':'bad'}">${c.cadastrada?'CADASTRADA':c.visitante?'VISITANTE':c.erro?'ERRO DE LEITURA':'NÃO CADASTRADA'}</span></td><td>${sentTag(c,false)}</td><td>${c.cadastrada||c.visitante||c.erro?junta(c.nome,c.obs):'—'}</td><td>${esc(c.camera)||'—'}</td></tr>`).join('');}
+  $('hTb').innerHTML=r.lista.map(c=>`<tr class="${c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok'}"><td>${c.foto?`<img class="th" src="${src('foto:'+c.foto)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.remove()">`:''}</td><td>${esc(c.hora)}</td><td><span class="placa">${esc(c.placa)}</span></td><td><span class="tag ${c.cadastrada?'ok':c.visitante?'vis':c.erro?'err':'bad'}">${c.cadastrada?'CADASTRADA':c.visitante?'VISITANTE':c.erro?'ERRO DE LEITURA':'NÃO CADASTRADA'}</span></td><td>${sentTag(c,false)}</td><td>${c.cadastrada||c.visitante||c.erro?junta(c.nome,c.obs):'<span class="dash">—</span>'}</td><td>${esc(c.camera)||'—'}</td></tr>`).join('');}
 $('hDe').value=$('hAte').value=hoje();
 $('hB').onclick=hBuscar;$('hP').onkeydown=e=>{if(e.key==='Enter')hBuscar();};
 $('hHoje').onclick=()=>{$('hDe').value=$('hAte').value=hoje();hBuscar();};
