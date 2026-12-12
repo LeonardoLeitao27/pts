@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Placas</title>
+<meta http-equiv="Cache-Control" content="no-store">
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#263241;--tx:#e6edf3;--mut:#8b9bb0;--ok:#22c55e;--bad:#ef4444;--acc:#3b82f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+input,select,textarea{background:#0c1117;border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+button{background:var(--acc);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600}
+button.sec{background:#243040}button.red{background:#7f1d1d}button:disabled{opacity:.5}
+.login{max-width:430px;margin:8vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.login h1{margin:0 0 4px;font-size:22px}.login p{color:var(--mut);margin:0 0 18px}
+label{display:block;margin:12px 0 5px;color:var(--mut);font-size:13px}
+.err{background:#3b1414;border:1px solid #7f1d1d;color:#fecaca;padding:10px 12px;border-radius:8px;margin-top:14px;white-space:pre-wrap}
+header{display:flex;gap:14px;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:17px}.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px}
+nav{display:flex;gap:6px;margin-left:auto}nav button{background:transparent;color:var(--mut)}nav button.on{background:#243040;color:var(--tx)}
+main{padding:20px;max-width:1200px;margin:auto}
+.stats{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-width:140px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:13px}
+.bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.bar input{max-width:260px}.bar select{max-width:200px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}th,button.peq{white-space:nowrap}#tb td:nth-child(5),#tb td:nth-child(6),#hTb td:nth-child(4),#hTb td:nth-child(5){white-space:nowrap}#tb td:nth-child(7){min-width:230px}#tb td:nth-child(3){min-width:110px}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.placa{font:700 18px ui-monospace,Consolas,monospace;letter-spacing:.06em;background:#fff;color:#111;padding:3px 10px;border-radius:6px;border:2px solid #1d4ed8;display:inline-block}
+.tag{white-space:nowrap;display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}.tag.ok{background:#12301f;color:var(--ok)}.tag.bad{background:#3b1414;color:#fca5a5}.tag.vis{background:#3a2f0b;color:#fbbf24}.tag.err{background:#262d3a;color:#cbd5e1}.tag.ent{background:#0f2a3f;color:#7dd3fc}.tag.sai{background:#3a2410;color:#fdba74}.tag.ind{background:#262d3a;color:#94a3b8}
+tr.erro td:first-child{box-shadow:inset 4px 0 #64748b}.ultima.erro{background:#1c2230;border-color:#64748b}
+tr.vis td:first-child{box-shadow:inset 4px 0 #f59e0b}.ultima.vis{background:#33270a;border-color:#f59e0b}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50}.modal .card{width:min(480px,92vw);margin:0}
+button.peq{padding:6px 12px;font-size:13px}.busca{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.busca input{max-width:380px}
+tr.novo{animation:fl 2.5s}@keyframes fl{from{background:#1e3a5f}to{background:transparent}}
+tr.ok td:first-child{box-shadow:inset 4px 0 var(--ok)}tr.nok td:first-child{box-shadow:inset 4px 0 var(--bad)}
+img.th{width:84px;height:48px;object-fit:cover;border-radius:6px;background:#0c1117}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+pre{background:#0c1117;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:340px;font-size:12px;white-space:pre-wrap;word-break:break-all}
+.mut{color:var(--mut);font-size:13px}.hide{display:none}h3{margin:0 0 10px}
+.ultima{display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:14px;margin-bottom:16px;border:2px solid}.ultima.ok{background:#0f2a1a;border-color:var(--ok)}.ultima.nok{background:#331212;border-color:var(--bad)}.ultima .placa{font-size:38px;padding:6px 18px}.ultima b{font-size:28px}.ultima span{color:var(--mut)}.dotc{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;background:#64748b}.dotc.online{background:var(--ok)}.dotc.erro{background:var(--bad)}
+.soremoto{display:none}.remoto .soremoto{display:block}.remoto select.soremoto{display:inline-block}
+nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.remoto nav [data-t=con],.remoto .soprincipal,.remoto #bSair{display:none}
+
+.seg{display:inline-flex;background:#0c1117;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin:0 0 14px}.seg button{background:transparent;color:var(--mut);padding:7px 14px}.seg button.on{background:var(--acc);color:#fff}
+.mapaTop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.chk{display:flex;gap:8px;align-items:center;margin:0;cursor:pointer;color:var(--tx)}.chk input{width:auto}
+.mapaGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:14px}.mapaGrid .card{margin:0}
+.gr .gr-vaga.rsv rect.c{stroke:#22d3ee;stroke-width:1.6;stroke-dasharray:3 2}.gr .gr-vaga.rsv.sel rect.c{stroke:#fbbf24;stroke-width:2.4;stroke-dasharray:none}
+#mapaBox .gr-panel{display:none}
+.chip{display:inline-block;background:#12263d;border:1px solid #1d4a73;color:#9ad7ff;border-radius:99px;padding:2px 9px;font-size:12px;margin:1px 3px 1px 0;white-space:nowrap}
+.vagaItem{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;margin:0;color:var(--tx);font-size:14px}.vagaItem input{width:auto}.vagaGrp{padding:5px 8px;background:#0c1117;color:var(--mut);font-size:12px;font-weight:700;position:sticky;top:0}
+.evl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.dono{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="modoTela" class="login hide" style="max-width:520px">
+  <h1>Como este computador vai funcionar?</h1><p>Escolha uma opção para continuar.</p>
+  <button id="mP" style="width:100%;text-align:left;padding:16px"><b style="font-size:17px">🖥️ Este é o PC principal</b><br><span style="font-weight:400">Conecta nas câmeras, grava os registros e faz o backup.</span></button>
+  <button id="mR" class="sec" style="width:100%;text-align:left;padding:16px;margin-top:10px"><b style="font-size:17px">👁️ Ver o monitoramento de outro computador</b><br><span style="font-weight:400">Mostra em tempo real o que o PC principal está lendo. Só visualiza.</span></button>
+  <div id="mRForm" class="hide" style="margin-top:12px"><label>Endereço do PC principal</label><input id="mrH" placeholder="ex.: 26.12.34.56 ou 192.168.0.10"><label>Senha de acesso (definida no PC principal)</label><input id="mrS" type="password"><button id="mRok" style="width:100%;margin-top:12px">Conectar e ver</button></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" id="mLem" style="width:auto"> Lembrar minha escolha neste computador</label>
+  <div id="mErr" class="err hide"></div><button id="mCanc" class="sec hide" style="margin-top:12px">Cancelar</button>
+</div>
+<div id="login" class="login hide">
+  <h1>Controle de Placas</h1>
+  <p>Veja as placas lidas pelas câmeras LPR e se cada uma está cadastrada.</p>
+  <label>Endereço do servidor local</label><input id="srv" placeholder="192.168.0.10  ou  https://192.168.0.10:443">
+  <label>Usuário</label><input id="usr" value="system" autocomplete="off">
+  <label>Senha de acesso</label><input id="pwd" type="password" autocomplete="off">
+  <div class="row" style="margin-top:18px"><button id="bEntrar">Conectar</button><button id="bDemo" class="sec">Modo demonstração</button></div>
+  <button id="bCam" class="sec" style="width:100%;margin-top:10px">Usar só as câmeras (sem login do Defense)</button>
+  <div id="loginErr" class="err hide"></div><pre id="loginDiag" class="hide" style="margin-top:12px"></pre>
+</div>
+
+<div id="dlg" class="modal hide"><div class="card"><h3 id="dlgTit"></h3><div id="dlgCorpo"></div><div class="row" style="margin-top:16px"><button id="dlgOk">Salvar</button><button class="sec" id="dlgNo">Cancelar</button></div></div></div>
+
+<div id="app" class="hide">
+  <header><b>🚗 Controle de Placas</b><span class="mut"><span class="dot"></span><span id="conInfo"></span></span>
+    <nav><button data-t="cap" class="on">Capturas</button><button data-t="his">Histórico</button><button data-t="vei">Veículos cadastrados</button><button data-t="sal">Salas</button><button data-t="con">Conexão</button><button data-t="cfg">⚙ Configurações</button><button id="bTroca">Trocar modo</button><button id="bSair">Sair</button></nav></header>
+  <main>
+    <div id="aviso" class="err hide" style="margin:0 0 14px"></div>
+    <section id="t-cap">
+      <div id="ultima" class="hide"></div>
+      <div class="stats"><div class="stat"><b id="sTot">0</b><span id="sTotL">leituras hoje</span></div><div class="stat"><b id="sOk" style="color:var(--ok)">0</b><span>cadastradas</span></div><div class="stat"><b id="sBad" style="color:var(--bad)">0</b><span>não cadastradas</span></div><div class="stat"><b id="sVis" style="color:#fbbf24">0</b><span>visitantes</span></div><div class="stat"><b id="sErr" style="color:#94a3b8">0</b><span>erros de leitura</span></div></div>
+      <div class="seg" id="vistaSeg"><button data-v="lista" class="on">📋 Lista</button><button data-v="mapa">🗺️ Mapa das garagens</button></div>
+      <div id="vLista">
+      <div class="bar"><select id="periodo" title="Quais leituras mostrar"><option value="hoje">Só hoje</option><option value="recentes">300 mais recentes</option></select><input id="busca" placeholder="Buscar placa…"><select id="filtro"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option><option value="visitantes">Só visitantes</option><option value="erros">Só erros de leitura</option></select><button class="sec soprincipal" id="bLimpar">Limpar histórico</button></div>
+      <div id="sentAviso" class="err hide" style="margin:8px 0"></div>
+      <table><thead><tr><th>Imagem</th><th>Placa</th><th>Data / hora</th><th>Câmera</th><th>Situação</th><th>Sentido</th><th>Cadastro</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="mut" id="vazio"></p>
+      </div>
+      <div id="vMapa" class="hide">
+        <div class="mapaTop"><label class="chk"><input type="checkbox" id="mSeguir" checked> Acompanhar o carro até a vaga (muda de garagem sozinho)</label><span class="mut" id="mResumo"></span></div>
+        <div id="mapaBox"></div>
+        <p class="mut" style="text-align:center;margin:6px 0 0">Borda tracejada azul-clara = vaga reservada para alguma placa · azul cheio = carro estacionado · clique numa vaga para ver ou mudar quem pode usá-la.</p>
+        <div class="mapaGrid"><div class="card" id="mVaga"></div><div class="card" id="mEv"></div></div>
+      </div>
+    </section>
+    <section id="t-his" class="hide">
+      <div class="card"><h3>Histórico de passagens</h3>
+        <p class="mut">Cada leitura é gravada num arquivo de texto por dia, na pasta <code>data\registros</code>. Aqui você filtra por dia e por placa.</p>
+        <div class="row"><div><label>De</label><input type="date" id="hDe"></div><div><label>Até</label><input type="date" id="hAte"></div><div><label>Placa (opcional)</label><input id="hP" placeholder="ABC1D23"></div><div><label>Situação</label><select id="hS"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option><option value="visitantes">Só visitantes</option><option value="erros">Só erros de leitura</option></select></div></div>
+        <div class="row" style="margin-top:12px"><button id="hB">Buscar</button><button class="sec" id="hHoje">Hoje</button><button class="sec" id="hCsv">Baixar planilha (CSV)</button><button class="sec" id="hTxt">Baixar o .txt do dia "De"</button></div></div>
+      <p id="hRes" class="mut"></p>
+      <table><thead><tr><th>Foto</th><th>Data e hora</th><th>Placa</th><th>Situação</th><th>Sentido</th><th>Nome / unidade</th><th>Câmera</th></tr></thead><tbody id="hTb"></tbody></table>
+    </section>
+    <section id="t-vei" class="hide">
+      <div class="card soprincipal" id="cPlan" style="display:none"><h3>Cadastro pela planilha</h3><p class="mut" id="cPlanSt"></p><button id="cPlanBt">🔄 Sincronizar com a planilha</button></div>
+      <div class="card" id="addCard"><h3>Adicionar veículo</h3><p class="mut soremoto" id="vAviso" style="margin:0 0 10px"></p><div class="row"><input id="vP" placeholder="Placa (ABC1D23)"><input id="vN" placeholder="Proprietário / morador"><input id="vS" placeholder="Sala (ex.: 503)"><input id="vO" placeholder="Observação (opcional)"><button id="bAdd" style="flex:0 0 auto">Adicionar</button></div></div>
+      <div class="card" id="impCard"><h3>Importar lista (Excel ou CSV)</h3><p class="mut">Use o <b>modelo</b> abaixo: colunas <b>Placa; Nome / unidade; Sala; Vagas G3; Observação</b>. Ele traz também a lista de salas e de vagas para você consultar. Aceita ainda a exportação de <b>Pessoas</b> do Defense (.xlsx), um <b>veiculos.json</b> ou CSV. A planilha que você baixa em "Salvar todas as placas" tem o mesmo formato, então dá para exportar, ajustar e importar de volta.</p><div class="row"><button class="sec" id="bMod" style="flex:0 0 auto">⬇️ Baixar modelo (.xlsx)</button><button class="sec" id="bModC" style="flex:0 0 auto">⬇️ Modelo (.csv)</button><input type="file" id="fVei" accept=".xlsx,.csv,.txt,.json"><button class="sec soprincipal" id="bEx" style="flex:0 0 auto">Carregar exemplos</button></div></div>
+      <details class="card" id="parCard"><summary style="cursor:pointer;font-weight:700;font-size:16px">🔁 Sincronizar placas com outro computador</summary>
+  <p class="mut" style="margin:10px 0">Compara o cadastro deste computador com o do PC da portaria (ou outro) na mesma rede ou no Radmin VPN. Só <b>soma</b> placas que faltam; nada é apagado. Use o endereço e a <b>mesma senha de acesso pela rede</b> que o outro computador definiu na aba Conexão.</p>
+  <div class="row"><input id="parH" placeholder="Endereço do outro computador (ex.: 192.168.0.10 ou 26.10.20.30)" style="flex:3"><input id="parS" type="password" placeholder="Senha de acesso" style="flex:2"><button id="parB" style="flex:0 0 auto">Conectar e comparar</button></div>
+  <div id="parR" style="margin-top:14px"></div>
+  <div class="card" style="margin:16px 0 0;background:#131b24"><b>🏢 Salas e vagas</b><p class="mut" style="margin:8px 0">Envia ou traz a <b>relação</b>: a sala de cada placa, as vagas extras e as vagas de cada sala. Só atinge as placas que existem nos dois computadores (sincronize as placas primeiro). Não apaga placas. Cada computador pode manter a sua relação; use isto só quando quiser igualar.</p>
+  <div class="row"><button id="rEnv">⬆️ Enviar a minha relação para o outro</button><button class="sec" id="rTraz">⬇️ Trazer a relação de lá</button></div><p id="rMsg" class="mut" style="margin:10px 0 0"></p></div></details>
+  <div class="busca"><select id="vVer" class="soremoto" style="max-width:300px"><option value="local">Lista DESTE computador (editável)</option><option value="principal">Lista do PC principal (só leitura)</option></select><input id="vBusca" placeholder="🔍 Pesquisar placa, sala, vaga ou empresa…" autocomplete="off"><div class="stat" style="min-width:0;padding:8px 16px"><b id="vCont" style="font-size:22px">0</b><span id="vContT">placas cadastradas</span></div></div>
+      <div class="row soprincipal" style="margin:0 0 10px"><span class="mut" style="align-self:center">Salas:</span><button class="sec" id="vAuto" style="flex:0 0 auto">🏢 Preencher a sala pelo apto citado no cadastro</button><span class="mut" id="vAutoR" style="align-self:center"></span></div>
+      <div class="row" style="margin:0 0 10px"><span class="mut" style="align-self:center">Salvar todas as placas cadastradas:</span><button class="sec" id="vXl" style="flex:0 0 auto">⬇️ Excel (.xlsx)</button><button class="sec" id="vCs" style="flex:0 0 auto">⬇️ CSV</button></div>
+      <table><thead><tr><th>Placa</th><th>Nome / unidade</th><th>Sala</th><th>Vagas</th><th></th></tr></thead><tbody id="tv"></tbody></table>
+    </section>
+    <section id="t-sal" class="hide">
+      <div class="card"><h3>Salas e vagas</h3>
+        <p class="mut" style="margin:0 0 10px">Cada sala tem as suas vagas. Depois é só informar a <b>sala de cada placa</b> (aba Veículos cadastrados): as vagas da sala passam a ser do carro. As vagas que ainda não têm sala (as do G3, por exemplo) você associa aqui, abrindo a sala e marcando as vagas dela. Esta relação é <b>deste computador</b>; para levar ao outro, use "Sincronizar" na aba Veículos.</p>
+        <div class="row"><input id="sBusca" placeholder="🔍 Filtrar sala, vaga ou placa…" autocomplete="off"><select id="sFiltro" style="max-width:220px"><option value="todas">Todas as salas</option><option value="semvaga">Salas sem vaga</option><option value="comvaga">Salas com vaga</option><option value="semplaca">Salas sem placa</option><option value="vinc">Salas vinculadas</option></select><input id="sNova" placeholder="Nova sala (ex.: 1100)" style="max-width:200px" autocomplete="off"><button class="sec" id="sAdd" style="flex:0 0 auto">Adicionar sala</button></div>
+        <p class="mut" id="sResumo" style="margin:10px 0 0"></p></div>
+      <table><thead><tr><th>Sala</th><th>Vagas</th><th>Placas</th><th></th></tr></thead><tbody id="sTb"></tbody></table>
+      <div class="card" id="sSem" style="margin-top:16px"></div>
+    </section>
+    <section id="t-cfg" class="hide">
+      <div class="card"><h3>🧭 Sentido do carro (entrando / saindo)</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="slOn" style="width:auto"> Ler o sentido neste computador quando o PC principal não tiver lido</label><p class="mut" id="slInfo" style="margin:8px 0 0"></p></div>
+    </section>
+    <section id="t-con" class="hide">
+      <div class="card"><h3>Câmeras LPR (leitura direta, ao vivo)</h3>
+        <p class="mut">Conecta no IP da câmera e recebe cada placa lida na hora. Use o usuário e a senha da <b>câmera</b> (não os do Defense).</p>
+        <div class="row"><input id="mN" placeholder="Nome (ex.: Portão Entrada)"><input id="mH" placeholder="IP da câmera (ex.: 192.168.0.50)"><input id="mU" placeholder="Usuário" value="admin"><input id="mS" type="password" placeholder="Senha da câmera"></div>
+        <div class="row" style="margin-top:10px"><button id="mT" class="sec">Testar conexão</button><button id="mA">Salvar e conectar</button></div>
+        <pre id="mOut" class="hide" style="margin-top:10px"></pre>
+        <div id="mLista" style="margin-top:14px"></div><p id="sentInfo" class="mut" style="margin:10px 0 0"></p>
+        <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Eventos recebidos das câmeras (diagnóstico)</summary><pre id="mEv" style="margin-top:8px">—</pre></details></div>
+      <div class="card soprincipal"><h3>Fotos das leituras</h3>
+        <p class="mut">Guarda uma foto da câmera no instante de cada placa lida e mostra no painel e no histórico. As fotos antigas são apagadas sozinhas; os registros em texto ficam. As fotos <b>não</b> entram no backup do Drive.</p>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fA" style="width:auto"> Salvar foto de cada leitura</label>
+        <div class="row" style="margin-top:10px;align-items:center"><span>Guardar por</span><input id="fD" type="number" min="1" max="365" style="max-width:90px"><span>dias</span><button id="fS" style="flex:0 0 auto">Salvar</button></div>
+        <p id="fSt" class="mut" style="margin-top:10px"></p></div>
+      <div class="card soprincipal"><h3>Planilha do Google Sheets</h3>
+        <p class="mut">A aba <b>Cadastro</b> da planilha guarda as placas, quem é e de onde é a vaga. Você pode editar lá e trazer para cá, ou mandar daqui para lá.</p>
+        <details><summary class="mut" style="cursor:pointer">Como configurar (uma vez só)</summary>
+          <ol class="mut" style="line-height:1.7"><li>Crie uma planilha no Google Sheets e copie o <b>ID</b>: o trecho do endereço entre <code>/d/</code> e <code>/edit</code>.</li>
+          <li>Na planilha, vá em <b>Extensões &rarr; Apps Script</b> (ou abra script.google.com), apague o que tiver e clique em <button class="sec" id="pScr" style="padding:3px 10px">Copiar código do script</button> para colar.</li>
+          <li>Troque o ID da planilha e invente um token (senha longa) nas duas primeiras linhas.</li>
+          <li><b>Implantar &rarr; Nova implantação &rarr; App da Web</b>: executar como <b>Eu</b>, acesso <b>Qualquer pessoa</b>. Autorize quando o Google pedir.</li>
+          <li>Cole abaixo o link que termina em <code>/exec</code> e o token. Clique em <b>Salvar</b> e <b>Testar conexão</b>.</li>
+          <li>Para começar com a lista atual, clique em <b>Enviar relação atual</b>. Depois, quem adicionar placas na aba Cadastro da planilha usa o <b>Sincronizar</b> aqui.</li></ol></details>
+        <div class="row" style="margin-top:10px"><input id="pU" placeholder="Link do script (termina em /exec)" style="flex:3"><input id="pT" type="password" placeholder="Token"><button class="sec" id="pSv" style="flex:0 0 auto">Salvar</button><button class="sec" id="pTe" style="flex:0 0 auto">Testar conexão</button></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px">
+          <div class="card" style="margin:0"><button id="pSy" style="width:100%">🔄 Sincronizar</button><p class="mut" style="margin:10px 0 0">Traz da planilha as placas <b>novas</b> e atualiza o nome e a vaga das que mudaram. <b>Não apaga nada</b> do sistema.</p></div>
+          <div class="card" style="margin:0"><button id="pNv" style="width:100%">⬆️ Enviar atualizações</button><p class="mut" style="margin:10px 0 0">Manda para a planilha só as placas do sistema que <b>ainda não estão lá</b>.</p></div>
+          <div class="card" style="margin:0"><button id="pTd" class="sec" style="width:100%">📤 Enviar relação atual</button><p class="mut" style="margin:10px 0 0">Manda <b>a lista inteira</b> do sistema e <b>substitui</b> as colunas Placa, Nome e Observação da aba Cadastro.</p></div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" id="pC" style="width:auto"> Sincronizar sozinho a cada 2 minutos (o mesmo do botão Sincronizar)</label>
+        <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Avançado: enviar também cada leitura para a planilha</summary>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="pL" style="width:auto"> Enviar cada leitura para a aba Leituras</label>
+          <button class="sec" id="pFi" style="margin-top:8px">Enviar leituras pendentes agora</button></details>
+        <p id="pSt" class="mut" style="margin-top:10px"></p></div>
+      <div class="card"><h3>Backup no Google Drive</h3>
+        <p class="mut">Envia uma cópia (placas cadastradas + registros diários) para uma pasta do seu Drive, sem instalar nada. Não leva as senhas das câmeras.</p>
+        <details><summary class="mut" style="cursor:pointer">Como configurar (uma vez só)</summary>
+          <ol class="mut" style="line-height:1.7"><li>No Google Drive, crie uma pasta (ex.: "Backup Placas") e abra ela. Copie o <b>ID da pasta</b>: é o trecho final do endereço, depois de <code>/folders/</code>.</li>
+          <li>Abra <b>script.google.com</b> &rarr; Novo projeto. Apague o que tiver lá e clique em <button class="sec" id="bScr" style="padding:3px 10px">Copiar código do script</button> para colar no lugar.</li>
+          <li>Nas duas primeiras linhas do código, troque pelo ID da pasta e invente uma senha longa (essa é o <i>token</i>).</li>
+          <li>Clique em <b>Implantar &rarr; Nova implantação &rarr; App da Web</b>. Em "Executar como" deixe <b>Eu</b> e em "Quem pode acessar" escolha <b>Qualquer pessoa</b>. Autorize quando o Google pedir (é o seu próprio script acessando o seu Drive).</li>
+          <li>Copie o link que termina em <code>/exec</code> e cole abaixo, junto com o token. Clique em <b>Salvar</b> e depois em <b>Fazer backup agora</b> para testar.</li></ol></details>
+        <div class="row" style="margin-top:10px"><input id="bU" placeholder="Link do script (termina em /exec)" style="flex:3"><input id="bT" type="password" placeholder="Token (a senha do script)"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="bA" style="width:auto"> Fazer backup automático toda semana</label>
+        <div class="row"><button id="bSv">Salvar</button><button class="sec" id="bAg">Fazer backup agora</button><button class="sec" id="bZip">Baixar backup (.zip)</button></div>
+        <p id="bSt" class="mut" style="margin-top:10px"></p></div>
+      <div class="card"><h3>Acesso pela rede (Radmin VPN)</h3>
+        <p class="mut">Permite abrir este painel de outro aparelho que esteja na mesma rede do Radmin VPN. Sem senha definida, <b>só este PC</b> consegue abrir. Quem acessa de fora digita qualquer usuário e esta senha.</p>
+        <div class="row"><input id="aS" type="password" placeholder="Nova senha de acesso (mín. 8 caracteres)"><button id="aD" style="flex:0 0 auto">Definir senha</button><button id="aR" class="sec" style="flex:0 0 auto">Desativar acesso pela rede</button></div>
+        <p id="aSt" class="mut" style="margin-top:10px"></p></div>
+      <div class="card"><h3>Acesso de qualquer lugar (site no GitHub Pages)</h3>
+        <p class="mut">Para abrir o sistema por um site seu (ex.: <code>https://seuusuario.github.io</code>) a partir do celular ou de outro PC, informe aqui o endereço desse site. Só os sites listados conseguem se conectar, e mesmo assim só com a <b>senha de acesso</b> acima. No PC principal, rode <code>tailscale funnel --bg PORTA</code> para obter o endereço HTTPS (veja o LEIA-ME). Use uma senha longa.</p>
+        <div class="row"><input id="oT" placeholder="https://seuusuario.github.io" autocomplete="off"><button id="oS" style="flex:0 0 auto">Salvar</button></div>
+        <p id="oSt" class="mut" style="margin-top:10px"></p></div>
+      <div class="card"><h3>Consulta de capturas no Defense</h3>
+        <p class="mut">O login já usa a API do Defense. Falta apontar qual rota devolve as leituras de placa da sua versão. Use o explorador abaixo para testar rotas; quando uma resposta trouxer placas, salve-a aqui. No corpo vale <code>{{inicio_s}}</code> e <code>{{agora_s}}</code> (hora em segundos).</p>
+        <div class="row"><select id="cM" style="max-width:110px"><option>POST</option><option>GET</option><option>PUT</option></select><input id="cP" placeholder="/brms/api/v1.0/..." style="flex:3"></div>
+        <label>Corpo (JSON)</label><textarea id="cB" rows="6"></textarea>
+        <div class="row" style="margin-top:12px"><button id="bTest" class="sec">Testar agora</button><button id="bSave">Salvar e usar</button></div>
+        <pre id="cOut" class="hide" style="margin-top:12px"></pre></div>
+      <div class="card"><h3>Localizador automático de rotas</h3><p class="mut">Testa dezenas de rotas prováveis do Defense com o seu login (só consultas, não altera nada). Leva cerca de 1 minuto. Rotas marcadas com ★★★ já devolveram placas.</p>
+        <button id="bLoc">Procurar rotas</button> <span id="locSt" class="mut"></span><div id="locRes" style="margin-top:12px"></div></div>
+      <div class="card"><h3>Importar leituras (CSV exportado do Defense)</h3><p class="mut">Alternativa: exporte o relatório de passagem de veículos no Defense e envie aqui. Colunas: placa, data/hora, câmera.</p><input type="file" id="fCap" accept=".csv,.txt"><p id="cImp" class="mut"></p></div>
+    </section>
+  </main>
+<p class="mut" id="versao" style="text-align:center;font-size:12px;padding:10px"></p>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* Acesso de fora (GitHub Pages): a página fica num endereço e o sistema em outro. Entra com endereço + senha e guarda no navegador. */
+(function(){
+ const REM=!!window.CP_REMOTO,K='cp_conn',GIF='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+ window.CP={remoto:REM,GIF};
+ window.baixar=async p=>{if(!REM){location.href=p;return;}
+  try{const x=await fetch(p);if(!x.ok){alert('Não foi possível baixar ('+x.status+').');return;}
+   const cd=x.headers.get('content-disposition')||'',m=/filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(cd),nome=m?decodeURIComponent(m[1]):p.split('/').pop().split('?')[0];
+   const a=document.createElement('a');a.href=URL.createObjectURL(await x.blob());a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+  }catch(e){alert('Falha ao baixar: '+e.message);}};
+ if(!REM)return;
+ let c=null;try{c=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}
+ const b64=s=>btoa(unescape(encodeURIComponent(s))),auth=s=>'Basic '+b64('x:'+s);
+ const norm=a=>{a=String(a||'').trim().replace(/\/+$/,'');if(!a)return '';return /^https?:\/\//i.test(a)?a:'https://'+a;};
+ const of=window.fetch.bind(window);
+ function tela(msg){
+  let d=document.getElementById('cpLogin');if(!d){d=document.createElement('div');d.id='cpLogin';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0f1419;display:flex;align-items:center;justify-content:center;padding:16px';
+   d.innerHTML='<div style="background:#18202a;border:1px solid #263241;border-radius:14px;padding:22px;width:100%;max-width:380px"><h2 style="margin:0 0 4px">🚗 Controle de Placas</h2><p style="color:#8b9bb0;margin:0 0 14px;font-size:14px">Informe o endereço do PC principal e a senha de acesso.</p><label style="font-size:13px;color:#8b9bb0">Endereço</label><input id="cpH" placeholder="ex.: pc-portaria.tail1234.ts.net" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:10px"><label style="font-size:13px;color:#8b9bb0">Senha</label><input id="cpS" type="password" placeholder="Senha de acesso" autocomplete="current-password" style="margin-bottom:12px"><button id="cpB" style="width:100%;padding:11px;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-weight:600;cursor:pointer">Entrar</button><p id="cpM" style="color:#ef4444;font-size:14px;margin:12px 0 0;min-height:18px"></p></div>';
+   document.body.appendChild(d);
+   const go=async()=>{const base=norm(document.getElementById('cpH').value),s=document.getElementById('cpS').value,m=document.getElementById('cpM'),bt=document.getElementById('cpB');
+    if(!base||!s){m.textContent='Preencha o endereço e a senha.';return;}
+    bt.disabled=true;m.style.color='#8b9bb0';m.textContent='Conectando…';
+    try{const x=await of(base+'/api/estado',{headers:{authorization:auth(s)}});
+     if(x.status===200){localStorage.setItem(K,JSON.stringify({base,senha:s}));location.reload();return;}
+     m.style.color='#ef4444';m.textContent=x.status===401?'Senha incorreta.':x.status===429?'Muitas tentativas erradas. Aguarde alguns minutos.':x.status===403?'O acesso pela rede está desativado no PC principal (defina a senha na aba Conexão).':'O endereço respondeu com erro '+x.status+'.';
+    }catch(e){m.style.color='#ef4444';m.textContent='Não consegui conectar. Confira o endereço, se o PC principal está ligado e se este site está liberado no servidor.';}
+    bt.disabled=false;};
+   d.querySelector('#cpB').onclick=go;d.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go();});}
+  if(c)document.getElementById('cpH').value=c.base.replace(/^https?:\/\//,'');
+  const m=document.getElementById('cpM');if(msg){m.style.color='#ef4444';m.textContent=msg;}
+ }
+ window.CP.sair=()=>{try{localStorage.removeItem(K);}catch(e){}location.reload();};
+ window.CP.tela=tela;
+ window.fetch=(u,o)=>{
+  if(typeof u==='string'&&u.startsWith('/api/')){
+   if(!c){return new Promise(()=>{});}
+   o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{authorization:auth(c.senha)});
+   return of(c.base+u,o).then(x=>{if(x.status===401||x.status===429){c=null;tela(x.status===429?'Muitas tentativas erradas. Aguarde alguns minutos.':'Senha incorreta ou alterada.');}return x;});}
+  return of(u,o);};
+ // fotos: <img> não envia senha, então a foto é baixada com a senha e exibida a partir da memória
+ const cache=new Map(),pend=new Set();
+ function cuidar(img){const s=img.getAttribute('src')||'';let p=s.startsWith(GIF+'#')?s.slice(GIF.length+1):(s.startsWith('/api/')?s:'');if(!p)return;
+  if(cache.has(p)){img.src=cache.get(p);return;}
+  img.dataset.cp=p;img.setAttribute('src',GIF);if(pend.has(p))return;pend.add(p);
+  window.fetch(p).then(x=>x.ok?x.blob():Promise.reject()).then(bl=>{const u=URL.createObjectURL(bl);cache.set(p,u);if(cache.size>400){const k=cache.keys().next().value;URL.revokeObjectURL(cache.get(k));cache.delete(k);}
+    document.querySelectorAll('img').forEach(i=>{if((i.dataset.cp||'')===p)i.src=u;});}).catch(()=>{document.querySelectorAll('img').forEach(i=>{if((i.dataset.cp||'')===p)i.dispatchEvent(new Event('error'));});}).finally(()=>pend.delete(p));
+  img.dataset.cp=p;}
+ function varrer(n){if(n.nodeType!==1)return;if(n.tagName==='IMG'){if(!n.dataset.cp||/^(data:image\/gif|\/api\/)/.test(n.getAttribute('src')||''))cuidar(n);}n.querySelectorAll&&n.querySelectorAll('img').forEach(i=>{if(!i.dataset.cp||/^(data:image\/gif.*#|\/api\/)/.test(i.getAttribute('src')||''))cuidar(i);});}
+ new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')cuidar(m.target);else m.addedNodes.forEach(varrer);})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+ document.addEventListener('DOMContentLoaded',()=>{
+  if(!c)tela();
+  const nav=document.querySelector('header nav');if(nav){const b=document.createElement('button');b.textContent='Trocar servidor';b.onclick=()=>{if(confirm('Sair deste servidor e informar outro endereço/senha?'))CP.sair();};nav.appendChild(b);
+   const tr=document.getElementById('bTroca');if(tr)tr.style.display='none';}
+ });
+})();
+</script>
+<script src="garagens.js"></script>
+<script>
+const $=id=>document.getElementById(id),api=(m,p,b)=>fetch(p,{method:m,headers:{'content-type':'application/json'},body:b==null?undefined:(typeof b==='string'?b:JSON.stringify(b))}).then(r=>r.json());
+const src=i=>{const p=i.startsWith('foto:')?'/api/foto?f='+encodeURIComponent(i.slice(5)):'/api/img?u='+encodeURIComponent(i);return window.CP_REMOTO?CP.GIF+'#'+p:p;};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sentTag=(c,on)=>!c.cadastrada?'':c.sentido==='entrando'?`<span class="tag ent" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↘ ENTRANDO</span>`:c.sentido==='saindo'?`<span class="tag sai" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↖ SAINDO</span>`:c.sentido==='falha'?`<span class="tag ind" title="${esc(c.sentidoErro||'')}">⚠ FALHA</span>`:c.sentido==='indefinido'?`<span class="tag ind" title="${Math.round((c.sentidoConf||0)*100)}% de certeza (abaixo de 80%)${c.sentidoLocal?' · lido neste computador':''}">? INDEFINIDO</span>`:(on&&c.cadastrada&&c.ts&&Date.now()-c.ts<120000?'<span class="mut">analisando…</span>':'');
+const junta=(n,o)=>esc(n)+(o&&!String(n||'').includes(o)?' · '+esc(o):'');
+const fmt=ts=>new Date(ts).toLocaleString('pt-BR');
+let vistos=new Set(),primeira=true,estado={},listaCap=[],vCache=[];
+function dialogo(titulo,corpo,onOk,rotulo){$('dlgTit').textContent=titulo;$('dlgCorpo').innerHTML=corpo;$('dlgOk').textContent=rotulo||'Salvar';$('dlg').classList.remove('hide');
+  const f=$('dlgCorpo').querySelector('input:not([disabled])');if(f){f.focus();f.select();}
+  $('dlgCorpo').onkeydown=e=>{if(e.key==='Enter')$('dlgOk').click();};
+  $('dlgOk').onclick=async()=>{$('dlgOk').disabled=true;const r=await onOk();$('dlgOk').disabled=false;if(r!==false)$('dlg').classList.add('hide');};
+  $('dlgNo').onclick=()=>$('dlg').classList.add('hide');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.add('hide');});
+window.abrirVis=id=>{const c=listaCap.find(x=>x.id===id);if(!c)return alert('Leitura não encontrada.');
+  dialogo('Registrar visitante',`<p class="mut" style="margin:0 0 6px">Placa <span class="placa" style="font-size:15px">${esc(c.placa)}</span> · ${fmt(c.ts)}</p><label>Sala que vai visitar</label><input id="dvS" placeholder="Ex.: 305" autocomplete="off"><label>Observação (opcional: nome ou empresa do visitante)</label><input id="dvO" autocomplete="off">`,
+    async()=>{const r=await api('POST','/api/visitante',{id,sala:$('dvS').value,obs:$('dvO').value});if(r.erro){alert(r.erro);return false;}atualizar();},'Registrar visita');};
+window.abrirErro=id=>{const c=listaCap.find(x=>x.id===id);if(!c)return alert('Leitura não encontrada.');
+  dialogo('Marcar como erro de leitura',`<p class="mut" style="margin:0 0 6px">Placa lida <span class="placa" style="font-size:15px">${esc(c.placa)}</span> · ${fmt(c.ts)}</p><p class="mut" style="margin:0">A câmera leu a placa errada. A leitura fica marcada no histórico e deixa de contar como "não cadastrada".</p><label>Observação (opcional, ex.: placa correta)</label><input id="dvO" autocomplete="off">`,
+    async()=>{const r=await api('POST','/api/visitante',{id,tipo:'erro',obs:$('dvO').value});if(r.erro){alert(r.erro);return false;}atualizar();},'Marcar erro');};
+window.desfazerVis=async id=>{if(!confirm('Desfazer a marcação desta leitura (visitante ou erro de leitura)?'))return;const r=await api('DELETE','/api/visitante?id='+encodeURIComponent(id));if(r.erro)alert(r.erro);atualizar();};
+
+function mostrarModo(podeCancelar){$('login').classList.add('hide');$('app').classList.add('hide');$('modoTela').classList.remove('hide');$('mCanc').classList.toggle('hide',!podeCancelar);$('mErr').classList.add('hide');$('mRForm').classList.add('hide');}
+async function init(){estado=await api('GET','/api/estado');
+  document.body.classList.toggle('remoto',estado.modo==='remoto');$('versao').textContent='Controle de Placas · versão '+(estado.versao||'antiga');
+  if(!estado.modoEscolhido){mostrarModo(false);return;}
+  $('modoTela').classList.add('hide');
+  $('login').classList.toggle('hide',estado.conectado);$('app').classList.toggle('hide',!estado.conectado);
+  const s=localStorage.getItem('srv');if(s)$('srv').value=s;
+  if(estado.conectado){$('conInfo').textContent=estado.modo==='remoto'?'Vendo o '+estado.servidor:estado.demo?'Modo demonstração':estado.servidor==='câmeras'?'Leitura direta das câmeras':'Conectado em '+estado.servidor+' ('+estado.usuario+')';carregarCfg();atualizar();carregarVeic();carregarCam();carregarBk();carregarAc();carregarFt();carregarPl();}}
+$('bEntrar').onclick=async()=>{const b=$('bEntrar');b.disabled=true;b.textContent='Conectando…';$('loginErr').classList.add('hide');$('loginDiag').classList.add('hide');
+  localStorage.setItem('srv',$('srv').value);
+  const r=await api('POST','/api/login',{servidor:$('srv').value,usuario:$('usr').value,senha:$('pwd').value});b.disabled=false;b.textContent='Conectar';
+  if(r.ok)return init();$('loginErr').textContent=r.erro;$('loginErr').classList.remove('hide');if(r.passos){$('loginDiag').textContent=JSON.stringify(r.passos,null,2);$('loginDiag').classList.remove('hide');}};
+$('bCam').onclick=async()=>{await api('POST','/api/login',{soCameras:true});vistos=new Set();primeira=true;init();};
+$('bDemo').onclick=async()=>{await api('POST','/api/login',{demo:true});vistos=new Set();primeira=true;init();};
+$('bSair').onclick=async()=>{await api('POST','/api/logout');vistos=new Set();primeira=true;init();};
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-t]').forEach(x=>x.classList.toggle('on',x===b));['cap','his','vei','sal','con','cfg'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='vei')carregarVeic();if(b.dataset.t==='sal')carregarSalas();if(b.dataset.t==='cfg')carregarSl();});
+
+async function atualizar(){if(!estado.conectado)return;
+  const f=$('filtro').value,per=$('periodo').value;const r=await api('GET','/api/capturas?status='+f+'&periodo='+per+'&q='+encodeURIComponent($('busca').value));
+  if(!r.lista){$('aviso').textContent=r.erro||'Sem resposta do sistema.';$('aviso').classList.remove('hide');return;}
+  {const a=$('sentAviso'),m=r.sentidoOn===undefined?'Este computador (ou o principal que você está vendo) está numa versão sem a detecção de sentido. Atualize os arquivos.':(r.sentidoMsg||'');a.textContent=m?'🧭 Sentido: '+m:'';a.classList.toggle('hide',!m);}
+  listaCap=r.lista;$('sTot').textContent=r.total;$('sTotL').textContent=per==='hoje'?'leituras hoje':'leituras (recentes)';$('sOk').textContent=r.cadastradas;$('sVis').textContent=r.visitantes||0;$('sErr').textContent=r.erros||0;$('sBad').textContent=r.total-r.cadastradas-(r.visitantes||0)-(r.erros||0);
+  const estilo=c=>c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok';
+  const botoes=(c,peq)=>c.cadastrada?'':(c.visitante||c.erro)?`<button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="desfazerVis(this.dataset.id)">Desfazer</button>`:`<button class="peq soprincipal" data-id="${esc(c.id)}" onclick="abrirVis(this.dataset.id)">👤 Visitante</button> <button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button>`;
+  const detalhe=c=>c.cadastrada?junta(c.nome,c.obs):c.visitante?'Visita à sala '+esc(c.visitante.sala)+(c.visitante.obs?' · '+esc(c.visitante.obs):''):c.erro?'Erro de leitura'+(c.erroObs?' · '+esc(c.erroObs):''):'—';
+  $('tb').innerHTML=r.lista.map(c=>{const novo=!primeira&&!vistos.has(c.id);vistos.add(c.id);
+    const tag=c.cadastrada?'<span class="tag ok">CADASTRADA</span>':c.visitante?'<span class="tag vis">VISITANTE</span>':c.erro?'<span class="tag err">ERRO DE LEITURA</span>':'<span class="tag bad">NÃO CADASTRADA</span>';
+    return `<tr class="${estilo(c)} ${novo?'novo':''}"><td>${c.img?`<img class="th" src="${src(c.img)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.remove()">`:''}</td><td><span class="placa">${esc(c.placa)}</span></td><td>${fmt(c.ts)}</td><td>${esc(c.camera)||'—'}</td><td>${tag}</td><td>${sentTag(c,r.sentidoOn)}</td><td>${detalhe(c)}</td><td>${botoes(c)}</td></tr>`}).join('');
+  const u=r.lista[0];$('ultima').classList.toggle('hide',!u);
+  if(u){const cor=u.cadastrada?'var(--ok)':u.visitante?'#fbbf24':u.erro?'#cbd5e1':'#fca5a5',tit=u.cadastrada?'CADASTRADA':u.visitante?'VISITANTE':u.erro?'ERRO DE LEITURA':'NÃO CADASTRADA',
+    det=u.cadastrada||u.visitante||u.erro?detalhe(u):'Veículo não consta na lista',
+    bt=(u.cadastrada||u.visitante||u.erro)?'':`<div style="margin-top:8px"><button class="soprincipal" data-id="${esc(u.id)}" onclick="abrirVis(this.dataset.id)">👤 É visitante — informar a sala</button> <button class="sec soprincipal" data-id="${esc(u.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button></div>`;
+    $('ultima').innerHTML=`<div class="ultima ${estilo(u)}">${u.img?`<img src="${src(u.img)}" style="width:190px;height:107px;object-fit:cover;border-radius:8px" onerror="this.remove()">`:''}<span class="placa">${esc(u.placa)}</span><div><b style="color:${cor}">${tit}</b> ${sentTag(u,r.sentidoOn)}<div>${det}</div><span>${fmt(u.ts)} · ${esc(u.camera)||'—'}</span>${bt}</div></div>`;}
+  primeira=false;
+  $('vazio').textContent=r.lista.length?'':($('periodo').value==='hoje'&&!estado.demo?'Nenhuma leitura hoje ainda. (Para ver as anteriores, troque para "300 mais recentes" ou use a aba Histórico.)':estado.demo?'Aguardando leituras de demonstração (uma a cada ~6 s)…':'Nenhuma leitura ainda. Configure a consulta na aba Conexão ou importe um CSV.');
+  const e=await api('GET','/api/estado');estado=e;$('aviso').textContent=e.erro||'';$('aviso').classList.toggle('hide',!e.erro||e.demo);}
+setInterval(atualizar,3000);$('busca').oninput=atualizar;$('filtro').onchange=atualizar;
+$('bLimpar').onclick=async()=>{if(confirm('Apagar o histórico de leituras guardado aqui? (O cadastro de veículos não é afetado.)')){await api('DELETE','/api/capturas');vistos=new Set();atualizar();}};
+
+const rem_=()=>estado.modo==='remoto',verLocal=()=>rem_()&&$('vVer').value==='local',soLeitura=()=>rem_()&&$('vVer').value==='principal';
+async function carregarSl(){const r=await api('GET','/api/sentidolocal');if(r.ativo===undefined)return;$('slOn').checked=!!r.ativo;
+  $('slInfo').textContent=!r.ativo?'Desmarcado: o sentido mostrado é só o que o PC principal leu.':r.pronto?'Ativo: este computador analisa as fotos que o principal não classificou. Nunca troca o que o principal já leu.':'Marcado, mas não funciona ainda: '+r.motivo;}
+$('slOn').onchange=async()=>{await api('POST','/api/sentidolocal',{ativo:$('slOn').checked});carregarSl();};
+async function carregarVeic(){carregarCplan();
+  $('addCard').classList.toggle('hide',soLeitura());$('impCard').classList.toggle('hide',soLeitura());
+  $('vAviso').textContent=verLocal()?'Você está em "ver outro computador": o que cadastrar aqui fica guardado NESTE computador. Para levar ao PC principal, use o quadro "Sincronizar placas com outro computador" abaixo e clique em Enviar.':'';
+  if(rem_())$('parCard').open=true;
+  vCache=await api('GET',verLocal()?'/api/veiculos/local':'/api/veiculos');await garLer();renderVeic();}
+$('vVer').onchange=carregarVeic;
+function renderVeic(){const q=$('vBusca').value.trim().toLowerCase(),qp=q.replace(/[^a-z0-9]/g,'');
+  const l=vCache.filter(x=>!q||(qp&&x.placa.toLowerCase().includes(qp))||(x.nome||'').toLowerCase().includes(q)||(x.obs||'').toLowerCase().includes(q)||String((garEst.salas||{})[x.placa]||'').toLowerCase().includes(q));
+  $('vCont').textContent=q?l.length:vCache.length;$('vContT').textContent=q?'de '+vCache.length+' placas (filtro ativo)':(vCache.length===1?'placa cadastrada':'placas cadastradas');
+  $('tv').innerHTML=l.map(x=>`<tr><td><span class="placa">${esc(x.placa)}</span></td><td>${esc(x.nome)}</td><td>${soLeitura()?'':esc((garEst.salas||{})[x.placa]||'')||'<span class="mut">—</span>'}</td><td>${soLeitura()?'':chipsVagas(x.placa)}${soLeitura()?'':` <button class="sec peq" onclick="abrirVagas('${esc(x.placa)}')" title="Vagas do G3 ligadas direto a esta placa">🅿️ Vagas G3</button>`}</td><td style="white-space:nowrap">${soLeitura()?'':`<button class="sec peq" onclick="editar('${esc(x.placa)}')">✏️ Editar</button> <button class="red peq" onclick="rem('${esc(x.placa)}')">Remover</button>`}</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${q?'Nenhuma placa encontrada para esta pesquisa.':'Nenhum veículo cadastrado ainda.'}</td></tr>`;}
+$('vBusca').oninput=renderVeic;
+$('vAuto').onclick=async()=>{if(!confirm('Para cada placa SEM sala, procurar no nome / observação um apto que exista no mapa e usar como sala (só quando houver um único). Continuar?'))return;
+  const r=await api('POST','/api/salas/auto');if(r.erro)return alert(r.erro);$('vAutoR').textContent=r.preenchidas+' preenchidas · '+r.ambiguas+' com mais de um apto citado (faça à mão) · '+r.semSala+' sem apto reconhecido';carregarVeic();};
+async function parIni(){const p=await api('GET','/api/par');if(p&&p.host&&!$('parH').value)$('parH').value=p.host;if(p&&p.temSenha)$('parS').placeholder=p.usaConexao?'Senha da conexão atual (deixe em branco)':'Senha salva (deixe em branco para usar a salva)';}
+function parTab(l,titulo){return l.length?`<details style="margin-top:6px"><summary class="mut" style="cursor:pointer">${titulo} (${l.length})</summary><table style="margin-top:6px"><tbody>${l.slice(0,300).map(v=>`<tr><td><span class="placa" style="font-size:14px">${esc(v.placa)}</span></td><td>${esc(v.nome)}</td><td>${esc(v.obs)}</td></tr>`).join('')}</tbody></table></details>`:'';}
+function parMostrar(r,msg){if(r.erro){$('parR').innerHTML=`<div class="err">${esc(r.erro)}</div>`;return;}
+  const dif=r.dif.length?`<details style="margin-top:6px"><summary class="mut" style="cursor:pointer">Dados diferentes (${r.dif.length}) — ver</summary><table style="margin-top:6px"><thead><tr><th>Placa</th><th>Neste computador</th><th>No outro</th></tr></thead><tbody>${r.dif.slice(0,300).map(d=>`<tr><td><span class="placa" style="font-size:14px">${esc(d.placa)}</span></td><td>${esc(d.aqui.nome)}${d.aqui.obs?' · '+esc(d.aqui.obs):''}</td><td>${esc(d.la.nome)}${d.la.obs?' · '+esc(d.la.obs):''}</td></tr>`).join('')}</tbody></table></details>`:'';
+  $('parR').innerHTML=`${msg?`<p style="color:var(--ok);font-weight:700;margin:0 0 10px">✔ ${esc(msg)}</p>`:''}
+   <div class="stats" style="margin:0 0 10px"><div class="stat"><b>${r.totalAqui}</b><span>neste computador</span></div><div class="stat"><b>${r.totalLa}</b><span>no outro computador</span></div><div class="stat"><b style="color:var(--ok)">${r.iguais}</b><span>iguais nos dois</span></div></div>
+   <p style="margin:6px 0">Só <b>neste</b> computador: <b>${r.soAqui.length}</b> · Só no <b>outro</b>: <b>${r.soLa.length}</b> · Com dados diferentes: <b>${r.dif.length}</b></p>
+   ${parTab(r.soAqui,'Só neste computador')}${parTab(r.soLa,'Só no outro computador')}${dif}
+   <div class="row" style="margin-top:12px">
+    <button data-a="enviar" ${r.soAqui.length?'':'disabled'}>⬆️ Enviar ${r.soAqui.length} para o outro</button>
+    <button class="sec" data-a="trazer" ${r.soLa.length?'':'disabled'}>⬇️ Trazer ${r.soLa.length} de lá</button>
+    <button data-a="ambos" ${(r.soAqui.length||r.soLa.length)?'':'disabled'}>🔄 Fazer os dois</button>
+    ${r.dif.length?`<button class="sec" data-a="enviar_dif">Usar os dados DESTE computador nas ${r.dif.length} diferentes</button><button class="sec" data-a="trazer_dif">Usar os dados do OUTRO nas ${r.dif.length} diferentes</button>`:''}</div>`;
+  $('parR').querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+    if(a==='enviar_dif'&&!confirm('Isto SOBRESCREVE nome e observação no outro computador, nas placas com dados diferentes. Continuar?'))return;
+    if(a==='trazer_dif'&&!confirm('Isto SOBRESCREVE nome e observação aqui, nas placas com dados diferentes. Continuar?'))return;
+    $('parR').querySelectorAll('button').forEach(x=>x.disabled=true);const x=await api('POST','/api/par/aplicar',{acao:a});parMostrar(x,x.msg);carregarVeic();});}
+const relPar=async a=>{if(a==='enviar'&&!confirm('Isto SOBRESCREVE, no outro computador, a sala e as vagas das placas que existem nos dois. Continuar?'))return;if(a==='trazer'&&!confirm('Isto SOBRESCREVE, aqui, a sala e as vagas das placas que existem nos dois. Continuar?'))return;
+  $('rMsg').textContent='Enviando…';const r=await api('POST','/api/par/relacao',{acao:a,host:$('parH').value});$('rMsg').textContent=r.erro?'✖ '+r.erro:'✔ '+r.msg;if(!r.erro){carregarVeic();garSigV=garSigE='';}};
+$('rEnv').onclick=()=>relPar('enviar');$('rTraz').onclick=()=>relPar('trazer');
+$('parB').onclick=async()=>{$('parB').disabled=true;$('parR').innerHTML='<p class="mut">Conectando…</p>';const r=await api('POST','/api/par/comparar',{host:$('parH').value,senha:$('parS').value});$('parB').disabled=false;if(!r.erro)$('parS').value='';parMostrar(r);};
+document.querySelector('nav [data-t=vei]').addEventListener('click',parIni);$('periodo').onchange=()=>{vistos=new Set();primeira=true;atualizar();};
+window.editar=p=>{const x=vCache.find(v=>v.placa===p);if(!x)return;
+  dialogo('Editar cadastro',`<label>Placa</label><input id="deP" value="${esc(x.placa)}" autocomplete="off" style="text-transform:uppercase"><label>Nome / unidade</label><input id="deN" value="${esc(x.nome)}" autocomplete="off">${soLeitura()?'':`<label>Sala (as vagas dessa sala passam a ser deste carro)</label><input id="deS" value="${esc((garEst.salas||{})[x.placa]||'')}" autocomplete="off" placeholder="ex.: 503">`}<label>Observação (opcional)</label><input id="deO" value="${esc(x.obs)}" autocomplete="off">`,
+    async()=>{const r=await api('POST',rem_()?'/api/cadastrar':'/api/veiculos',{antiga:p,placa:$('deP').value,nome:$('deN').value,obs:$('deO').value});if(r.erro){alert(r.erro);return false;}
+      await api('POST','/api/sala',{placa:$('deP').value,sala:$('deS').value});carregarVeic();atualizar();});};
+window.rem=async p=>{if(rem_()&&!confirm('Remover '+p+' da lista deste computador?'))return;await api('DELETE',(rem_()?'/api/cadastrar':'/api/veiculos')+'?placa='+p);carregarVeic();atualizar();};
+$('bAdd').onclick=async()=>{const r=await api('POST',rem_()?'/api/cadastrar':'/api/veiculos',{placa:$('vP').value,nome:$('vN').value,obs:$('vO').value});if(r.erro)return alert(r.erro);
+  if($('vS').value.trim())await api('POST','/api/sala',{placa:$('vP').value,sala:$('vS').value});$('vP').value=$('vN').value=$('vO').value=$('vS').value='';carregarVeic();atualizar();};
+$('bEx').onclick=async()=>{await api('POST','/api/veiculos/exemplos');carregarVeic();};
+$('bMod').onclick=()=>baixar('/api/modelo.xlsx');$('bModC').onclick=()=>baixar('/api/modelo.csv');
+$('fVei').onchange=async e=>{const f=e.target.files[0];let r;const base=rem_()?'/api/veiculos/local':'/api/veiculos';
+  if(/\.xlsx$/i.test(f.name)){r=await fetch(base+'/xlsx',{method:'POST',body:await f.arrayBuffer()}).then(x=>x.json());if(r.erro){alert(r.erro);e.target.value='';return;}}
+  else if(/\.json$/i.test(f.name)){r=await api('POST',base+'/json',await f.text());if(r.erro){alert(r.erro);e.target.value='';return;}}
+  else r=await api('POST',base+'/csv',await f.text());
+  alert(r.importados+' placas importadas'+(r.semPlaca?`\n${r.semPlaca} cadastros sem placa (ignorados)`:'')+(r.suspeitas&&r.suspeitas.length?`\nConfira estas placas fora do padrão: ${r.suspeitas.join(', ')}`:''));e.target.value='';carregarVeic();atualizar();garSigV=garSigE='';};
+$('fCap').onchange=async e=>{const r=await api('POST','/api/capturas/csv',await e.target.files[0].text());$('cImp').textContent=r.importadas+' leituras importadas';e.target.value='';atualizar();};
+
+async function carregarCfg(){const c=await api('GET','/api/config');$('cM').value=c.consulta.method||'POST';$('cP').value=c.consulta.path||'';$('cB').value=c.consulta.body||'';}
+function mostrar(o){$('cOut').textContent=JSON.stringify(o,null,2);$('cOut').classList.remove('hide');}
+$('bTest').onclick=async()=>{if(estado.demo)return alert('Conecte a um servidor real para testar.');
+  const body=$('cB').value.replace(/\{\{agora_s\}\}/g,Math.floor(Date.now()/1000)).replace(/\{\{inicio_s\}\}/g,Math.floor(Date.now()/1000)-3600);
+  mostrar(await api('POST','/api/explorar',{method:$('cM').value,path:$('cP').value,body}));};
+$('bSave').onclick=async()=>{const r=await api('POST','/api/config',{method:$('cM').value,path:$('cP').value,body:$('cB').value});mostrar(r.ultimaConsulta||r);atualizar();};
+async function carregarCam(){const l=await api('GET','/api/cameras');
+  $('mLista').innerHTML=l.map(c=>`<div class="card" style="margin:0 0 8px;padding:10px;display:flex;gap:10px;align-items:center"><span><span class="dotc ${c.estado||''}"></span><b>${esc(c.nome)}</b> · ${esc(c.host)} · ${esc(c.user)}<div class="mut">${c.estado==='online'?'Conectada, aguardando leituras'+(c.ultimo?' · último sinal '+fmt(c.ultimo):''):esc(c.msg||c.estado||'')}</div></span><label class="mut" style="margin-left:auto;display:flex;gap:6px;align-items:center;white-space:nowrap" title="Quando o carro aparece de FRENTE para esta câmera, ele está entrando ou saindo?">Carro de frente =<select onchange="sentCam('${c.id}',this.value)" style="width:auto;padding:6px"><option value="entrando"${c.frente!=='saindo'?' selected':''}>entrando</option><option value="saindo"${c.frente==='saindo'?' selected':''}>saindo</option></select></label><button class="red" onclick="remCam('${c.id}')">Remover</button></div>`).join('');
+  const se=await api('GET','/api/sentido');$('sentInfo').innerHTML=se.pronto?'🧭 <b>Detecção de sentido ativa</b> (classificador de frente/traseira)'+(se.erro?' · <span style="color:#fca5a5">último erro: '+esc(se.erro)+'</span>':se.ultimo?' · última análise '+fmt(se.ultimo):''):'🧭 Detecção de sentido (entrando/saindo) desligada: '+esc(se.motivo||'');
+  const ev=await api('GET','/api/cameras/eventos');$('mEv').textContent=ev.length?ev.map(e=>`${new Date(e.t).toLocaleTimeString('pt-BR')} ${e.cam} ${e.code}/${e.acao} ${e.trecho.slice(0,140)}`).join('\n'):'Nenhum evento recebido ainda. Passe um carro na frente da câmera.';}
+window.sentCam=async(id,f)=>{await api('POST','/api/cameras/sentido',{id,frente:f});};
+window.remCam=async id=>{await api('DELETE','/api/cameras?id='+id);carregarCam();};
+const mDados=()=>({nome:$('mN').value,host:$('mH').value,user:$('mU').value,pass:$('mS').value});
+$('mT').onclick=async()=>{const r=await api('POST','/api/cameras/testar',mDados());$('mOut').textContent=r.ok?'✔ Conectou. Dados da câmera:\n'+r.info:'✖ '+r.erro+(r.trecho?'\n'+r.trecho:'');$('mOut').classList.remove('hide');};
+$('mA').onclick=async()=>{const r=await api('POST','/api/cameras',mDados());if(r.erro)return alert(r.erro);$('mS').value='';carregarCam();};
+setInterval(()=>{if(estado.conectado&&!$('t-con').classList.contains('hide'))carregarCam();},3000);
+const hoje=()=>new Date().toLocaleDateString('sv');
+const hQ=()=>`de=${$('hDe').value}&ate=${$('hAte').value||$('hDe').value}&placa=${encodeURIComponent($('hP').value)}&status=${$('hS').value==='nao'?'nao':$('hS').value}`;
+async function hBuscar(){const r=await api('GET','/api/historico?'+hQ());
+  $('hRes').innerHTML=r.total?`<b>${r.total}</b> passagens · <b>${r.placas}</b> placas diferentes · <span style="color:var(--ok)">${r.cadastradas} cadastradas</span> · <span style="color:#fca5a5">${r.total-r.cadastradas} não cadastradas</span>${r.total>3000?' · mostrando as 3000 mais recentes (a planilha traz todas)':''}`:'Nenhuma passagem encontrada nesse filtro.';
+  $('hTb').innerHTML=r.lista.map(c=>`<tr class="${c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok'}"><td>${c.foto?`<img class="th" src="${src('foto:'+c.foto)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.replaceWith(document.createTextNode('—'))">`:'—'}</td><td>${esc(c.hora)}</td><td><span class="placa">${esc(c.placa)}</span></td><td><span class="tag ${c.cadastrada?'ok':c.visitante?'vis':c.erro?'err':'bad'}">${c.cadastrada?'CADASTRADA':c.visitante?'VISITANTE':c.erro?'ERRO DE LEITURA':'NÃO CADASTRADA'}</span></td><td>${sentTag(c,false)}</td><td>${c.cadastrada||c.visitante||c.erro?junta(c.nome,c.obs):'—'}</td><td>${esc(c.camera)||'—'}</td></tr>`).join('');}
+$('hDe').value=$('hAte').value=hoje();
+$('hB').onclick=hBuscar;$('hP').onkeydown=e=>{if(e.key==='Enter')hBuscar();};
+$('hHoje').onclick=()=>{$('hDe').value=$('hAte').value=hoje();hBuscar();};
+$('hCsv').onclick=()=>baixar('/api/historico.csv?'+hQ());
+$('hTxt').onclick=()=>baixar('/api/historico/arquivo?dia='+$('hDe').value);
+document.querySelector('nav [data-t="his"]').addEventListener('click',hBuscar);
+async function carregarBk(){const b=await api('GET','/api/backup');$('bU').value=b.url||'';$('bT').placeholder=b.temToken?'Token salvo (deixe vazio para manter)':'Token (a senha do script)';$('bA').checked=b.ativo;
+  $('bSt').textContent=b.status?(b.status==='ok'?'✔ ':'✖ ')+b.msg+(b.ultimo?' · '+fmt(b.ultimo):'')+(b.proximo?' · próximo automático após '+fmt(b.proximo):''):'Nenhum backup feito ainda.';}
+async function carregarAc(){const a=await api('GET','/api/acesso');$('aSt').innerHTML=(a.ativo?'<b style="color:var(--ok)">Acesso pela rede ATIVADO.</b> ':'<b>Acesso pela rede desativado</b> (só este PC abre). ')+(a.ativo?(a.radmin.length?'Endereço no Radmin VPN: <code>'+a.radmin.join(', ')+'</code>':'Endereços deste PC: <code>'+(a.enderecos.join(', ')||'—')+'</code> (o do Radmin começa com 26.)'):'');$('aR').disabled=!a.ativo;$('aD').disabled=!a.local;$('aS').disabled=!a.local;}
+$('bSv').onclick=async()=>{const r=await api('POST','/api/backup',{url:$('bU').value,token:$('bT').value,ativo:$('bA').checked});if(r.erro)return alert(r.erro);$('bT').value='';carregarBk();};
+$('bAg').onclick=async()=>{$('bSt').textContent='Enviando…';await $('bSv').onclick();const r=await api('POST','/api/backup/agora');if(!r.ok)alert(r.erro);carregarBk();};
+$('bZip').onclick=()=>baixar('/api/backup/zip');
+$('bScr').onclick=async()=>{await navigator.clipboard.writeText(await fetch('/api/backup/script').then(r=>r.text()));$('bScr').textContent='Copiado!';setTimeout(()=>$('bScr').textContent='Copiar código do script',2500);};
+$('aD').onclick=async()=>{const r=await api('POST','/api/acesso',{senha:$('aS').value});if(r.erro)return alert(r.erro);$('aS').value='';carregarAc();};
+$('aR').onclick=async()=>{await api('POST','/api/acesso',{senha:''});carregarAc();};
+async function carregarOr(){const o=await api('GET','/api/origens');if(o&&o.origens){$('oT').value=o.origens.join(' ');$('oSt').textContent=o.origens.length?'Sites liberados: '+o.origens.join(', '):'Nenhum site liberado (o acesso por site de fora está desligado).';}}
+$('oS').onclick=async()=>{const r=await api('POST','/api/origens',{texto:$('oT').value});if(r.erro)return alert(r.erro);carregarOr();};
+if(!window.CP_REMOTO)carregarOr();
+async function escolher(m){const r=await api('POST','/api/modo',{modo:m,host:$('mrH').value,senha:$('mrS').value,lembrar:$('mLem').checked});
+  if(r.erro){$('mErr').textContent=r.erro;$('mErr').classList.remove('hide');return;}$('mrS').value='';vistos=new Set();primeira=true;init();}
+$('mP').onclick=()=>escolher('principal');$('mR').onclick=()=>$('mRForm').classList.toggle('hide');$('mRok').onclick=()=>escolher('remoto');
+$('mCanc').onclick=()=>init();$('bTroca').onclick=()=>mostrarModo(true);
+async function carregarFt(){const f=await api('GET','/api/fotos');$('fA').checked=f.ativo;$('fD').value=f.dias;$('fSt').textContent=`Hoje: ${f.quantidade} fotos guardadas, cerca de ${f.mb} MB no disco.`;}
+$('fS').onclick=async()=>{await api('POST','/api/fotos',{ativo:$('fA').checked,dias:$('fD').value});carregarFt();};
+async function carregarPl(){const p=await api('GET','/api/planilha');$('pU').value=p.url||'';$('pT').placeholder=p.temToken?'Token salvo (deixe vazio para manter)':'Token';$('pL').checked=p.leituras;$('pC').checked=p.cadastro;
+  $('pSt').textContent=(p.status?(p.status==='ok'?'✔ ':'✖ ')+p.msg+' · ':'')+(p.pendentes?p.pendentes+' leituras aguardando envio':'Sem leituras pendentes');}
+const pSalvar=async()=>{const r=await api('POST','/api/planilha',{url:$('pU').value,token:$('pT').value,leituras:$('pL').checked,cadastro:$('pC').checked});if(r.erro){alert(r.erro);return false;}$('pT').value='';return true;};
+$('pSv').onclick=async()=>{if(await pSalvar())carregarPl();};
+async function pAcao(acao,extra){if(!await pSalvar())return;$('pSt').textContent='Aguarde…';const r=await api('POST','/api/planilha/acao',{acao,...extra});alert(r.ok?'✔ '+(r.msg||'Pronto'):'✖ '+r.erro);carregarPl();}
+$('pTe').onclick=()=>pAcao('testar');$('pFi').onclick=()=>pAcao('fila');
+$('pSy').onclick=()=>pAcao('sincronizar');$('pNv').onclick=()=>pAcao('enviar_novas');
+$('pTd').onclick=()=>{if(confirm('Isto SUBSTITUI as colunas Placa, Nome e Observação da aba Cadastro pela lista atual do sistema. Se alguém incluiu placas só na planilha, elas serão apagadas de lá (use antes o Sincronizar para trazê-las). Continuar?'))pAcao('enviar_tudo');};
+$('pScr').onclick=async()=>{await navigator.clipboard.writeText(await fetch('/api/planilha/script').then(r=>r.text()));$('pScr').textContent='Copiado!';setTimeout(()=>$('pScr').textContent='Copiar código do script',2500);};
+async function carregarCplan(){const p=await api('GET','/api/planilha');$('cPlan').style.display=p.cadastro?'':'none';$('cPlanSt').textContent=p.cadastro?('Este cadastro confere sozinho com a aba Cadastro da planilha a cada 2 minutos.'+(p.ultimoCad?' Última conferência: '+fmt(p.ultimoCad)+'.':'')):'';}
+$('vXl').onclick=()=>baixar((verLocal()?'/api/veiculos/local':'/api/veiculos')+'/exportar.xlsx');$('vCs').onclick=()=>baixar((verLocal()?'/api/veiculos/local':'/api/veiculos')+'/exportar.csv');
+$('cPlanBt').onclick=async()=>{$('cPlanBt').disabled=true;const r=await api('POST','/api/planilha/acao',{acao:'sincronizar'});$('cPlanBt').disabled=false;alert(r.ok?'✔ '+r.msg:'✖ '+r.erro);carregarVeic();carregarCplan();};
+let locT=null;
+async function locAtual(){const r=await api('GET','/api/localizar');$('locSt').textContent=r.total?(r.rodando?`Testando… ${r.feitos}/${r.total}`:`Concluído: ${r.feitos} rotas testadas, ${r.achados.length} responderam`):'';
+  $('locRes').innerHTML=r.achados.slice(0,25).map((a,i)=>`<div class="card" style="margin:0 0 8px;padding:10px"><b>${'★'.repeat(a.nota)}</b> <code>${a.method} ${esc(a.path)}</code> · HTTP ${a.http}${a.code!==undefined?' · code '+esc(a.code):''}${a.placas?' · <b style="color:var(--ok)">'+a.placas+' placas</b>':''} <button class="sec" style="padding:4px 10px;float:right" onclick="usar(${i})">Usar</button><div class="mut" style="word-break:break-all">${esc(a.mensagem)} ${esc(a.trecho.slice(0,160))}</div></div>`).join('');
+  window._loc=r.achados;if(!r.rodando&&locT){clearInterval(locT);locT=null;$('bLoc').disabled=false;}}
+window.usar=i=>{const a=window._loc[i];$('cM').value=a.method;$('cP').value=a.path;$('cB').value=a.body?JSON.stringify(JSON.parse(a.body),null,2):'';window.scrollTo(0,0);};
+$('bLoc').onclick=async()=>{const r=await api('POST','/api/localizar');if(r.erro)return alert(r.erro);$('bLoc').disabled=true;locT=setInterval(locAtual,1500);};
+/* ================= Mapa das garagens ================= */
+let garVagas={},garEst={ocupacao:{},eventos:[],dentro:[],seq:0},garVeic=[],mapa=null,garOpts=null,garSel=null,garSeq=null,garBusy=false,garSigV='',garSigE='';
+const vagaRot=(id,completo)=>{const v=window.Garagens&&Garagens.achar(id);if(!v)return id;const g=v.garagem==='T'?'Térreo':v.garagem,sa=(garEst.salaDaVaga||{})[id]||'';
+  return g+' · '+(v.vaga||(v.tipo==='loja'?id.split('-').slice(1).join('-'):v.apto?'apto '+v.apto:v.id))+(completo&&v.vaga&&sa?' (sala '+sa+')':'');};
+const chipsVagas=p=>(garVagas[p]||[]).map(id=>`<span class="chip">${esc(vagaRot(id))}</span>`).join('')||'<span class="mut">—</span>';
+async function garLer(){try{const r=await api('GET','/api/garagem');if(r&&r.ocupacao){garEst=r;garVagas=r.vagas||{};return true;}}catch(e){}return false;}
+const garAtivo=()=>estado.conectado&&!$('app').classList.contains('hide')&&!$('t-cap').classList.contains('hide')&&!$('vMapa').classList.contains('hide');
+function vistaCap(v){try{localStorage.setItem('vistaCap',v);}catch(e){}
+  document.querySelectorAll('#vistaSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('vLista').classList.toggle('hide',v!=='lista');$('vMapa').classList.toggle('hide',v!=='mapa');garSeq=null;if(v==='mapa')garSync();}
+document.querySelectorAll('#vistaSeg button').forEach(b=>b.onclick=()=>vistaCap(b.dataset.v));
+document.querySelector('nav [data-t=cap]').addEventListener('click',()=>{garSeq=null;setTimeout(garSync,50);});
+function garMontar(){
+  if(typeof Garagens==='undefined'){$('mapaBox').innerHTML='<div class="err">Não encontrei o arquivo garagens.js na pasta public.</div>';return false;}
+  garOpts={placas:{},editor:false,editavel:false,teste:false,rascunho:false,seguirEntrada:$('mSeguir').checked,
+    onSelect:v=>{garSel=v?v.id:null;garSigV='';garCardVaga();}};
+  mapa=Garagens.mount($('mapaBox'),garOpts);
+  let q=false;new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;garMarcar();});}).observe($('mapaBox'),{childList:true,subtree:true});
+  $('mSeguir').onchange=()=>{garOpts.seguirEntrada=$('mSeguir').checked;};
+  return true;}
+function garMarcar(){const r=new Set();Object.values(garVagas).forEach(l=>(l||[]).forEach(id=>r.add(id)));
+  document.querySelectorAll('#mapaBox .gr-vaga[data-id]').forEach(n=>n.classList.toggle('rsv',r.has(n.dataset.id)));}
+async function garSync(){
+  if(garBusy)return;if(!garAtivo()){garSeq=null;return;}
+  garBusy=true;try{
+    if(!mapa&&!garMontar())return;
+    const antes=garSeq;
+    if(!await garLer()){$('mResumo').textContent='⚠ Este sistema (ou o PC principal) ainda não tem o mapa das garagens. Atualize os arquivos.';return;}
+    if(!garVeic.length||garSeq===null){try{const l=await api('GET','/api/veiculos/local');if(Array.isArray(l))garVeic=l;}catch(e){}}
+    const oc=garEst.ocupacao,cur=mapa.getPlacas();
+    if(antes!==null)garEst.eventos.filter(e=>e.n>antes).sort((a,b)=>a.n-b.n).forEach(e=>{   // movimentações novas: o carro anda até a vaga
+      if(e.sentido==='entrando'&&e.vaga&&oc[e.vaga]===e.placa)mapa.entrar(e.vaga,e.placa);
+      else if(e.sentido==='saindo'&&e.vagaAnterior&&cur[e.vagaAnterior]===e.placa)mapa.setPlaca(e.vagaAnterior,'');});
+    garSeq=garEst.seq;
+    const now=mapa.getPlacas();   // acerta o resto sem animação (primeira abertura, correções manuais...)
+    Object.keys(now).forEach(id=>{if(oc[id]!==now[id])mapa.setPlaca(id,oc[id]||'',{animar:false});});
+    Object.keys(oc).forEach(id=>{if(now[id]!==oc[id])mapa.setPlaca(id,oc[id],{animar:false});});
+    garMarcar();garCardVaga();garCardEv();
+    const dentro=garEst.dentro.length,semVaga=garEst.dentro.filter(d=>!d.vaga).length;
+    $('mResumo').textContent=dentro+(dentro===1?' carro cadastrado dentro':' carros cadastrados dentro')+(semVaga?' · '+semVaga+' sem vaga associada ou com as vagas ocupadas':'');
+  }finally{garBusy=false;}}
+setInterval(garSync,1500);
+const nomeDe=p=>(garVeic.find(v=>v.placa===p)||{}).nome||'';
+const hojeHora=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function garCardVaga(){
+  const box=$('mVaga'),edita=true;
+  const donos=garSel?Object.keys(garVagas).filter(p=>(garVagas[p]||[]).includes(garSel)):[];
+  const sig=JSON.stringify([garSel,donos,garEst.dentro,garEst.extras,garEst.salas,(garEst.salaDaVaga||{})[garSel],(garEst.catalogo||[]).length,garVeic.length]);if(sig===garSigV)return;garSigV=sig;
+  if(!garSel){box.innerHTML='<h3>Vaga selecionada</h3><p class="mut" style="margin:0">Clique numa vaga do mapa para ver quem pode usá-la e associar placas.</p>';return;}
+  const vSala=(garEst.salaDaVaga||{})[garSel]||'';const lin=donos.map(p=>{const d=garEst.dentro.find(x=>x.placa===p);
+    const st=!d?'<span class="mut">fora</span>':d.vaga===garSel?'<span class="tag ent">🚗 estacionado aqui</span>':d.vaga?`<span class="tag ent">🚗 está em ${esc(vagaRot(d.vaga))}</span>`:'<span class="tag ind">🚗 dentro, sem vaga livre</span>';
+    const bts=!edita?'':`${!d?`<button class="sec peq" data-a="entrou" data-p="${esc(p)}">🚗 Marcar como dentro</button> `:`<button class="sec peq" data-a="saiu" data-p="${esc(p)}">Liberar</button> `}${((garEst.extras||{})[p]||[]).includes(garSel)?`<button class="red peq" data-a="tirar" data-p="${esc(p)}">Tirar desta vaga</button>`:`<span class="mut">(vaga da sala ${esc((garEst.salas||{})[p]||'')})</span>`}`;
+    return `<div class="dono"><span class="placa" style="font-size:14px">${esc(p)}</span><span>${esc(nomeDe(p))}</span>${st}<span style="margin-left:auto">${bts}</span></div>`;}).join('');
+  box.innerHTML=`<h3>🅿️ ${esc(vagaRot(garSel,true))}</h3>${lin||'<p class="mut" style="margin:0 0 6px">Nenhuma placa associada a esta vaga.</p>'}`+
+    (edita?`<div class="row" style="margin-top:12px"><input id="mvP" list="mvDl" placeholder="Placa cadastrada (ex.: ABC1D23)" autocomplete="off" style="text-transform:uppercase"><datalist id="mvDl">${garVeic.map(v=>`<option value="${esc(v.placa)}">${esc(v.nome)}</option>`).join('')}</datalist>${vSala?`<button data-a="sala" style="flex:0 0 auto">Associar à sala ${esc(vSala)}</button>`:''}${garSel&&garSel.startsWith('G3-')?`<button class="sec" data-a="add" style="flex:0 0 auto">Só a esta vaga</button>`:''}</div>
+    <div class="row" style="margin-top:10px"><input id="mvS" list="mvSl" value="${esc(vSala)}" placeholder="Sala desta vaga (vazio = sem sala)" autocomplete="off"><datalist id="mvSl">${(garEst.catalogo||[]).map(c=>`<option value="${esc(c)}">`).join('')}</datalist><button class="sec" data-a="vsala" style="flex:0 0 auto">Definir sala da vaga</button></div>`:'');
+}
+$('mVaga').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,p=b.dataset.p;let r;
+  if(a==='add'){const placa=($('mvP').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!garVeic.some(v=>v.placa===placa))return alert('Essa placa não está na lista de veículos cadastrados.');
+    if((garVagas[placa]||[]).includes(garSel))return alert('Essa placa já pode usar esta vaga.');
+    r=await api('POST','/api/vagas',{placa,vagas:[...((garEst.extras||{})[placa]||[]),garSel]});}
+  else if(a==='sala'){const placa=($('mvP').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!garVeic.some(v=>v.placa===placa))return alert('Essa placa não está na lista de veículos cadastrados.');
+    const vs=(garEst.salaDaVaga||{})[garSel]||'',sa=(garEst.salas||{})[placa];if(!vs)return alert('Esta vaga ainda não tem sala.');if(sa&&sa!==vs&&!confirm('Essa placa está na sala '+sa+'. Trocar para a sala '+vs+'?'))return;
+    r=await api('POST','/api/sala',{placa,sala:vs});}
+  else if(a==='vsala')r=await api('POST','/api/vaga/sala',{vaga:garSel,sala:$('mvS').value});
+  else if(a==='tirar')r=await api('POST','/api/vagas',{placa:p,vagas:((garEst.extras||{})[p]||[]).filter(id=>id!==garSel)});
+  else if(a==='entrou')r=await api('POST','/api/garagem/estacionar',{placa:p});
+  else if(a==='saiu')r=await api('POST','/api/garagem/liberar',{placa:p});
+  if(r&&r.erro)alert(r.erro);garSigV=garSigE='';await garSync();};
+function garCardEv(){
+  const sig=JSON.stringify([garEst.eventos,garEst.dentro,rem_()]);if(sig===garSigE)return;garSigE=sig;
+  const l=garEst.eventos.slice(0,10).map(e=>{
+    const tag=e.sentido==='entrando'?'<span class="tag ent">↘ ENTROU</span>':'<span class="tag sai">↖ SAIU</span>';
+    const d=e.sentido==='entrando'?(e.vaga?'→ '+esc(vagaRot(e.vaga)):e.semVagas?'<span class="mut">sem vaga associada</span>':'<span class="mut">vagas dela ocupadas</span>'):(e.vagaAnterior?'liberou '+esc(vagaRot(e.vagaAnterior)):'');
+    return `<div class="evl"><span class="mut">${hojeHora(e.ts)}</span><span class="placa" style="font-size:13px">${esc(e.placa)}</span><span>${esc(e.nome)}</span>${tag}<span>${d}</span>${e.camera==='manual'?'<span class="mut">(manual)</span>':''}</div>`;}).join('');
+  $('mEv').innerHTML=`<h3>Últimas movimentações</h3>${l||'<p class="mut" style="margin:0">Ainda não houve entrada ou saída com sentido lido.</p>'}<div style="margin-top:12px"><button class="sec peq" id="mZerar">Zerar mapa (ninguém dentro)</button></div>`;
+  if($('mZerar'))$('mZerar').onclick=async()=>{if(!confirm('Marcar todos como fora das garagens? As vagas de cada placa continuam cadastradas.'))return;await api('POST','/api/garagem/zerar');garSigV=garSigE='';garSync();};}
+
+window.abrirVagas=placa=>{const x=vCache.find(v=>v.placa===placa);if(!x)return;
+  const sel=new Set((garEst.extras||{})[placa]||[]),salaDela=(garEst.salas||{})[placa]||'',daSala=new Set((garVagas[placa]||[]).filter(id=>!((garEst.extras||{})[placa]||[]).includes(id))),todas=Garagens.todasVagas().filter(v=>v.garagem==='G3'),outros={};
+  Object.keys(garVagas).forEach(p=>{if(p!==placa)(garVagas[p]||[]).forEach(id=>(outros[id]=outros[id]||[]).push(p));});
+  const toks=((x.nome||'')+' '+(x.obs||'')).toUpperCase().match(/\d+[A-Z]?/g)||[];
+  const sug=[];
+  dialogo('Vagas do G3 desta placa',`<p class="mut" style="margin:0 0 6px"><span class="placa" style="font-size:15px">${esc(x.placa)}</span> ${esc(x.nome)}${x.obs?' · '+esc(x.obs):''}</p>
+    <p class="mut" style="margin:0 0 8px">${salaDela?`As vagas da <b>sala ${esc(salaDela)}</b> já são dela automaticamente (marcadas em cinza). `:'Esta placa ainda não tem sala (defina em ✏️ Editar). '}Só as vagas do <b>G3</b> podem ser ligadas direto a uma placa; as das outras garagens vêm pela sala. Com mais de uma vaga, o carro vai para a primeira que estiver livre (e volta para a que usou por último).</p>
+    <div id="dvSug" style="margin-bottom:8px"></div><input id="dvQ" placeholder="🔍 Filtrar: G2, S-14, apto 503…" autocomplete="off">
+    <div id="dvLista" style="max-height:300px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div><p class="mut" id="dvCont" style="margin:8px 0 0"></p>`,
+    async()=>{const r=await api('POST','/api/vagas',{placa,vagas:[...sel]});if(r.erro){alert(r.erro);return false;}await carregarVeic();},'Salvar vagas');
+  $('dlgCorpo').onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+  const desenhar=()=>{const q=$('dvQ').value.toLowerCase().split(/\s+/).filter(Boolean);let g='',h='';
+    todas.forEach(v=>{const t=(vagaRot(v.id,true)+' '+v.id+' '+v.tipo).toLowerCase();if(!q.every(k=>t.includes(k)))return;
+      const gn=v.garagem==='T'?'Térreo':'Garagem '+v.garagem;if(gn!==g){g=gn;h+=`<div class="vagaGrp">${esc(gn)}</div>`;}
+      const o=outros[v.id];h+=`<label class="vagaItem"><input type="checkbox" value="${esc(v.id)}" ${sel.has(v.id)||daSala.has(v.id)?'checked':''} ${daSala.has(v.id)?'disabled':''}> <b>${esc(vagaRot(v.id,true))}</b>${v.tipo!=='normal'?` <span class="mut">${esc(v.uso||v.tipo)}</span>`:''}${daSala.has(v.id)?' <span class="mut">· da sala</span>':''}${o?` <span class="mut">· também de ${o.map(esc).join(', ')}</span>`:''}</label>`;});
+    $('dvLista').innerHTML=h||'<p class="mut" style="padding:10px;margin:0">Nenhuma vaga encontrada.</p>';$('dvCont').textContent=sel.size+(sel.size===1?' vaga marcada':' vagas marcadas');
+    const s2=sug.filter(v=>!sel.has(v.id));$('dvSug').innerHTML=s2.length?`<span class="mut">Vagas do apto citado no cadastro:</span> `+s2.map(v=>`<button class="sec peq" type="button" data-s="${esc(v.id)}">＋ ${esc(vagaRot(v.id))}</button>`).join(' '):'';};
+  $('dvQ').oninput=desenhar;$('dvLista').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);$('dvCont').textContent=sel.size+(sel.size===1?' vaga marcada':' vagas marcadas');}};
+  $('dvSug').onclick=e=>{const b=e.target.closest('button[data-s]');if(b){sel.add(b.dataset.s);desenhar();}};
+  desenhar();};
+
+/* ================= Aba Salas ================= */
+let salasCache={lista:[],semSala:[]};
+async function carregarSalas(){try{const r=await api('GET','/api/salas');if(r&&r.lista)salasCache=r;}catch(e){}await garLer();renderSalas();}
+function renderSalas(){
+  const q=$('sBusca').value.trim().toLowerCase(),f=$('sFiltro').value,L=salasCache.lista;
+  const ok=x=>(!q||x.sala.toLowerCase().includes(q)||x.vagas.some(id=>vagaRot(id).toLowerCase().includes(q))||x.vinculadas.some(v=>v.toLowerCase().includes(q))||x.placas.some(p=>p.toLowerCase().includes(q.replace(/[^a-z0-9]/g,''))&&q.replace(/[^a-z0-9]/g,'')))&&(f==='todas'||(f==='semvaga'&&!x.vagas.length)||(f==='comvaga'&&x.vagas.length)||(f==='semplaca'&&!x.placas.length)||(f==='vinc'&&x.vinculadas.length));
+  const l=L.filter(ok),comV=L.filter(x=>x.vagas.length).length,nVinc=(garEst.grupos||[]).length;
+  $('sResumo').textContent=L.length+' salas · '+comV+' com vaga · '+(L.length-comV)+' sem vaga · '+L.reduce((a,x)=>a+x.placas.length,0)+' placas associadas'+(nVinc?' · '+nVinc+(nVinc===1?' grupo de salas vinculadas':' grupos de salas vinculadas'):'')+(q||f!=='todas'?' · mostrando '+l.length:'');
+  $('sTb').innerHTML=l.map(x=>`<tr><td><b>${esc(x.sala)}</b>${x.noCatalogo?'':' <span class="mut" title="Existe no mapa ou numa placa, mas não está na sua lista de salas">(fora da lista)</span>'}${x.vinculadas.length?`<div><span class="chip" title="Salas vinculadas dividem todas as vagas">🔗 ${x.vinculadas.map(esc).join(', ')}</span></div>`:''}</td><td>${x.vagasProprias.map(id=>`<span class="chip">${esc(vagaRot(id))}</span>`).join('')||(x.vagas.length?'':'<span class="mut">sem vaga</span>')}${x.vagas.filter(id=>!x.vagasProprias.includes(id)).map(id=>`<span class="chip" style="opacity:.65;border-style:dashed" title="Vaga de uma sala vinculada">${esc(vagaRot(id))}</span>`).join('')}</td><td>${x.placas.map(p=>`<span class="placa" style="font-size:12px;padding:1px 6px">${esc(p)}</span> `).join('')||'<span class="mut">—</span>'}</td><td style="white-space:nowrap"><button class="sec peq" onclick="abrirVagasSala('${esc(x.sala)}')">🅿️ Vagas</button> <button class="sec peq" onclick="abrirVinculo('${esc(x.sala)}')" title="Salas que são juntas e dividem as vagas">🔗 Vincular</button> ${x.noCatalogo?`<button class="red peq" onclick="remSala('${esc(x.sala)}')">Remover</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nenhuma sala encontrada.</td></tr>';
+  const sem=salasCache.semSala,gr={};sem.forEach(id=>{const k=vagaRot(id).split(' · ')[0];(gr[k]=gr[k]||[]).push(id);});
+  $('sSem').innerHTML=`<h3>Vagas sem sala (${sem.length})</h3><p class="mut" style="margin:0 0 8px">Abra uma sala acima e marque as vagas dela, ou clique na vaga no mapa e use "Definir sala da vaga".</p>`+(Object.keys(gr).map(k=>`<div style="margin:6px 0"><b>${esc(k)}</b> <span class="mut">(${gr[k].length})</span><div>${gr[k].map(id=>`<span class="chip">${esc(vagaRot(id).split(' · ').slice(1).join(' · '))}</span>`).join('')}</div></div>`).join('')||'<p class="mut" style="margin:0">Todas as vagas têm sala.</p>');}
+$('sBusca').oninput=renderSalas;$('sFiltro').onchange=renderSalas;
+$('sAdd').onclick=async()=>{const r=await api('POST','/api/salas',{sala:$('sNova').value});if(r.erro)return alert(r.erro);$('sNova').value='';carregarSalas();};
+window.remSala=async s=>{if(!confirm('Remover a sala '+s+' da lista? As vagas que o mapa ligava a ela ficam sem sala.'))return;const r=await api('DELETE','/api/salas?sala='+encodeURIComponent(s));if(r.erro)alert(r.erro);carregarSalas();};
+window.abrirVinculo=sala=>{
+  const n=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,''),atual=salasCache.lista.find(x=>n(x.sala)===n(sala)),sel=new Set((atual?atual.vinculadas:[]).map(n));
+  dialogo('Salas vinculadas à '+sala,`<p class="mut" style="margin:0 0 8px">Marque as salas que são <b>juntas</b> com a ${esc(sala)}. Salas vinculadas dividem <b>todas as vagas</b>: o carro de qualquer uma delas pode usar as vagas de todas.</p><input id="dvQ" placeholder="🔍 Filtrar sala…" autocomplete="off"><div id="dvLista" style="max-height:300px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div><p class="mut" id="dvCont" style="margin:8px 0 0"></p>`,
+    async()=>{const r=await api('POST','/api/salas/grupo',{sala,com:salasCache.lista.map(x=>x.sala).filter(x=>sel.has(n(x)))});if(r.erro){alert(r.erro);return false;}await carregarSalas();},'Salvar vínculo');
+  $('dlgCorpo').onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+  const des=()=>{const q=$('dvQ').value.trim().toLowerCase();$('dvLista').innerHTML=salasCache.lista.filter(x=>n(x.sala)!==n(sala)&&(!q||x.sala.toLowerCase().includes(q)||sel.has(n(x.sala)))).map(x=>{const o=x.vinculadas.filter(v=>n(v)!==n(sala));return `<label class="vagaItem"><input type="checkbox" value="${esc(x.sala)}" ${sel.has(n(x.sala))?'checked':''}> <b>${esc(x.sala)}</b>${x.vagasProprias.length?` <span class="mut">${x.vagasProprias.length} vaga${x.vagasProprias.length>1?'s':''}</span>`:' <span class="mut">sem vaga</span>'}${o.length&&!sel.has(n(x.sala))?` <span class="mut">· hoje vinculada a ${o.map(esc).join(', ')}</span>`:''}</label>`;}).join('')||'<p class="mut" style="padding:10px;margin:0">Nenhuma sala encontrada.</p>';$('dvCont').textContent=sel.size+(sel.size===1?' sala vinculada':' salas vinculadas');};
+  $('dvQ').oninput=des;$('dvLista').onchange=e=>{if(e.target.type==='checkbox'){const k=n(e.target.value);e.target.checked?sel.add(k):sel.delete(k);$('dvCont').textContent=sel.size+(sel.size===1?' sala vinculada':' salas vinculadas');}};des();};
+window.abrirVagasSala=sala=>{
+  const todas=Garagens.todasVagas(),sd=garEst.salaDaVaga||{},n=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,''),sel=new Set(todas.filter(v=>n(sd[v.id])===n(sala)).map(v=>v.id));
+  dialogo('Vagas da sala '+sala,`<p class="mut" style="margin:0 0 8px">Marque as vagas desta sala. Uma vaga marcada que já era de outra sala passa para esta. Os carros da sala dividem estas vagas.</p><input id="dvQ" placeholder="🔍 Filtrar: G3, S-14, sala 503…" autocomplete="off"><div id="dvLista" style="max-height:320px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div><p class="mut" id="dvCont" style="margin:8px 0 0"></p>`,
+    async()=>{const r=await api('POST','/api/salas/vagas',{sala,vagas:[...sel]});if(r.erro){alert(r.erro);return false;}await carregarSalas();},'Salvar vagas');
+  $('dlgCorpo').onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+  const des=()=>{const q=$('dvQ').value.toLowerCase().split(/\s+/).filter(Boolean);let g='',h='';
+    todas.forEach(v=>{const t=(vagaRot(v.id,true)+' '+v.id+' '+(v.uso||v.tipo)).toLowerCase();if(!q.every(k=>t.includes(k)))return;const gn=v.garagem==='T'?'Térreo':'Garagem '+v.garagem;if(gn!==g){g=gn;h+=`<div class="vagaGrp">${esc(gn)}</div>`;}
+      const o=sd[v.id]&&n(sd[v.id])!==n(sala)?sd[v.id]:'';h+=`<label class="vagaItem"><input type="checkbox" value="${esc(v.id)}" ${sel.has(v.id)?'checked':''}> <b>${esc(vagaRot(v.id,true))}</b>${v.tipo!=='normal'?` <span class="mut">${esc(v.uso||v.tipo)}</span>`:''}${o?` <span class="mut">· hoje da sala ${esc(o)}</span>`:''}</label>`;});
+    $('dvLista').innerHTML=h||'<p class="mut" style="padding:10px;margin:0">Nenhuma vaga encontrada.</p>';$('dvCont').textContent=sel.size+(sel.size===1?' vaga marcada':' vagas marcadas');};
+  $('dvQ').oninput=des;$('dvLista').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);$('dvCont').textContent=sel.size+(sel.size===1?' vaga marcada':' vagas marcadas');}};des();};
+try{vistaCap(localStorage.getItem('vistaCap')==='mapa'?'mapa':'lista');}catch(e){}
+init();
+</script>
+</body>
+</html>
