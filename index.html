@@ -25,10 +25,11 @@ main{padding:20px;max-width:1200px;margin:auto}
 .stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:13px}
 .bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.bar input{max-width:260px}.bar select{max-width:200px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
-th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}th,button.peq{white-space:nowrap}#tb td:nth-child(5),#tb td:nth-child(6),#hTb td:nth-child(4),#hTb td:nth-child(5){white-space:nowrap}#tb td:nth-child(7){min-width:230px}#tb td:nth-child(3){min-width:110px}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}th,button.peq{white-space:nowrap}#tb td:nth-child(5),#tb td:nth-child(6),#hTb td:nth-child(4),#hTb td:nth-child(5){white-space:nowrap}#tb td:nth-child(7){min-width:150px}#tb td:nth-child(8){min-width:0}#tb td:nth-child(3){min-width:110px}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .placa{font:700 18px ui-monospace,Consolas,monospace;letter-spacing:.06em;background:#fff;color:#111;padding:3px 10px;border-radius:6px;border:2px solid #1d4ed8;display:inline-block}
-.tag{white-space:nowrap;display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}.tag.ok{background:#12301f;color:var(--ok)}.tag.bad{background:#3b1414;color:#fca5a5}.tag.vis{background:#3a2f0b;color:#fbbf24}.tag.err{background:#262d3a;color:#cbd5e1}.tag.ent{background:#0f2a3f;color:#7dd3fc}.tag.sai{background:#3a2410;color:#fdba74}.tag.ind{background:#262d3a;color:#94a3b8}
+.tag{white-space:nowrap;display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}.tag.ok{background:#12301f;color:var(--ok)}.tag.bad{background:#3b1414;color:#fca5a5}.tag.vis{background:#3a2f0b;color:#fbbf24}.tag.err{background:#262d3a;color:#cbd5e1}.tag.bar{background:#3b1d0b;color:#fb923c}.tag.ent{background:#0f2a3f;color:#7dd3fc}.tag.sai{background:#3a2410;color:#fdba74}.tag.ind{background:#262d3a;color:#94a3b8}
 tr.erro td:first-child{box-shadow:inset 4px 0 #64748b}.ultima.erro{background:#1c2230;border-color:#64748b}
+tr.bar td:first-child{box-shadow:inset 4px 0 #ea580c}.ultima.bar{background:#331a0a;border-color:#ea580c}#tb td.cSala{text-align:right;white-space:nowrap}
 tr.vis td:first-child{box-shadow:inset 4px 0 #f59e0b}.ultima.vis{background:#33270a;border-color:#f59e0b}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50}.modal .card{width:min(480px,92vw);margin:0}
 button.peq{padding:6px 12px;font-size:13px}.busca{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.busca input{max-width:380px}
@@ -70,11 +71,6 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
  .bar{gap:8px}.bar input,.bar select{max-width:none;flex:1 1 100%}
  .busca{gap:8px}.busca input{max-width:none;flex:1 1 100%}
  .row>*{flex:1 1 100%;min-width:0}
- /* histórico: De/Até lado a lado e campos de data com a mesma altura/alinhamento dos outros (o iOS/Android desenham o date diferente) */
- #t-his .row>div{min-width:0}#t-his .row>div:has(#hDe),#t-his .row>div:has(#hAte){flex:1 1 calc(50% - 5px)}
- input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;height:46px;line-height:1.2;text-align:left;display:block}
- input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
- #t-his label{margin-top:0}
  .row button{min-height:44px}
  input,select{padding:12px;font-size:16px}
  .card{padding:14px}
@@ -88,17 +84,16 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
  tr.ok td:first-child,tr.nok td:first-child,tr.vis td:first-child,tr.erro td:first-child{box-shadow:none}
  tr.ok{border-left:4px solid var(--ok)}tr.nok{border-left:4px solid var(--bad)}
  .placa{font-size:19px}
- /* sem alinhamento torto: placa à esquerda e situação à direita sempre na MESMA linha (a foto fica numa linha própria acima) */
- tbody td:empty,tbody td:has(>.dash:only-child){display:none}
- .tag{font-size:11px;padding:3px 9px}
  /* capturas */
- #tb td:nth-child(1){order:0;flex:1 1 100%}#tb img.th{width:96px;height:54px;display:block}
+ #tb td:nth-child(1){order:0}#tb td:nth-child(1):empty{display:none}#tb img.th{width:96px;height:54px}
  #tb td:nth-child(2){order:1}#tb td:nth-child(5){order:2;margin-left:auto}
  #tb td:nth-child(3){order:3;flex:1 1 100%;color:var(--mut);font-size:13px}
  #tb td:nth-child(4){order:4;flex:1 1 100%;color:var(--mut);font-size:13px}
  #tb td:nth-child(7){order:5;flex:1 1 100%;font-weight:600}#tb td:nth-child(8){display:none}
+ #tb td:nth-child(9){order:6;flex:1 1 100%;text-align:left!important}#tb td:nth-child(9):empty{display:none}
+ tr.bar{border-left:4px solid #ea580c}
  /* histórico */
- #hTb td:nth-child(1){order:0;flex:1 1 100%}#hTb td:nth-child(1) img{width:84px;height:48px;display:block}
+ #hTb td:nth-child(1){order:0}#hTb td:nth-child(1) img{width:84px;height:48px}
  #hTb td:nth-child(3){order:1}#hTb td:nth-child(4){order:2;margin-left:auto}
  #hTb td:nth-child(2){order:3;flex:1 1 100%;color:var(--mut);font-size:13px}
  #hTb td:nth-child(6){order:4;flex:1 1 100%;font-weight:600}#hTb td:nth-child(7){order:5;flex:1 1 100%;color:var(--mut);font-size:13px}
@@ -144,12 +139,12 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
     <div id="aviso" class="err hide" style="margin:0 0 14px"></div>
     <section id="t-cap">
       <div id="ultima" class="hide"></div>
-      <div class="stats"><div class="stat"><b id="sTot">0</b><span id="sTotL">leituras hoje</span></div><div class="stat"><b id="sOk" style="color:var(--ok)">0</b><span>cadastradas</span></div><div class="stat"><b id="sBad" style="color:var(--bad)">0</b><span>não cadastradas</span></div><div class="stat pgoff"><b id="sVis" style="color:#fbbf24">0</b><span>visitantes</span></div><div class="stat pgoff"><b id="sErr" style="color:#94a3b8">0</b><span>erros de leitura</span></div></div>
+      <div class="stats"><div class="stat"><b id="sTot">0</b><span id="sTotL">leituras hoje</span></div><div class="stat"><b id="sOk" style="color:var(--ok)">0</b><span>cadastradas</span></div><div class="stat"><b id="sBad" style="color:var(--bad)">0</b><span>não cadastradas</span></div><div class="stat pgoff"><b id="sVis" style="color:#fbbf24">0</b><span>visitantes</span></div><div class="stat"><b id="sBar" style="color:#fb923c">0</b><span>⛔ barrados hoje</span></div><div class="stat pgoff"><b id="sErr" style="color:#94a3b8">0</b><span>erros de leitura</span></div></div>
       <div class="seg" id="vistaSeg"><button data-v="lista" class="on">📋 Lista</button><button data-v="mapa">🗺️ Mapa das garagens</button></div>
       <div id="vLista">
-      <div class="bar"><select id="periodo" title="Quais leituras mostrar"><option value="hoje">Só hoje</option><option value="recentes">300 mais recentes</option></select><input id="busca" placeholder="Buscar placa…"><select id="filtro"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option></select><button class="sec soprincipal" id="bLimpar">Limpar histórico</button></div>
+      <div class="bar"><select id="periodo" title="Quais leituras mostrar"><option value="hoje">Só hoje</option><option value="recentes">300 mais recentes</option></select><input id="busca" placeholder="Buscar placa…"><select id="filtro"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option><option value="barrados">Só barrados</option></select><button class="sec soprincipal" id="bLimpar">Limpar histórico</button></div>
       <div id="sentAviso" class="err hide" style="margin:8px 0"></div>
-      <table><thead><tr><th>Imagem</th><th>Placa</th><th>Data / hora</th><th>Câmera</th><th>Situação</th><th>Sentido</th><th>Cadastro</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+      <table><thead><tr><th>Imagem</th><th>Placa</th><th>Data / hora</th><th>Câmera</th><th>Situação</th><th>Sentido</th><th>Cadastro</th><th></th><th style="text-align:right">Sala / vagas</th></tr></thead><tbody id="tb"></tbody></table>
       <p class="mut" id="vazio"></p>
       </div>
       <div id="vMapa" class="hide">
@@ -162,7 +157,7 @@ nav [data-t=cfg]{display:none}.remoto nav [data-t=cfg]{display:inline-block}.rem
     <section id="t-his" class="hide">
       <div class="card"><h3>Histórico de passagens</h3>
         <p class="mut">Filtre por dia e por placa.</p>
-        <div class="row"><div><label>De</label><input type="date" id="hDe"></div><div><label>Até</label><input type="date" id="hAte"></div><div><label>Placa (opcional)</label><input id="hP" placeholder="ABC1D23"></div><div><label>Situação</label><select id="hS"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option></select></div></div>
+        <div class="row"><div><label>De</label><input type="date" id="hDe"></div><div><label>Até</label><input type="date" id="hAte"></div><div><label>Placa (opcional)</label><input id="hP" placeholder="ABC1D23"></div><div><label>Situação</label><select id="hS"><option value="todas">Todas</option><option value="cadastradas">Só cadastradas</option><option value="nao">Só NÃO cadastradas</option><option value="barrados">Só barrados</option></select></div></div>
         <div class="row" style="margin-top:12px"><button id="hB">Buscar</button><button class="sec" id="hHoje">Hoje</button><button class="sec" id="hCsv">Baixar planilha (CSV)</button><button class="sec pgoff" id="hTxt">Baixar o .txt do dia "De"</button></div></div>
       <p id="hRes" class="mut"></p>
       <table><thead><tr><th>Foto</th><th>Data e hora</th><th>Placa</th><th>Situação</th><th>Sentido</th><th>Nome / unidade</th><th>Câmera</th></tr></thead><tbody id="hTb"></tbody></table>
@@ -327,6 +322,8 @@ const $=id=>document.getElementById(id),api=(m,p,b)=>fetch(p,{method:m,headers:{
 const src=i=>{const p=i.startsWith('foto:')?'/api/foto?f='+encodeURIComponent(i.slice(5)):'/api/img?u='+encodeURIComponent(i);return window.CP_REMOTO?CP.GIF+'#'+p:p;};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sentTag=(c,on)=>'';const _sentTagOrig=(c,on)=>!c.cadastrada?'':c.sentido==='entrando'?`<span class="tag ent" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↘ ENTRANDO</span>`:c.sentido==='saindo'?`<span class="tag sai" title="${Math.round((c.sentidoConf||0)*100)}% de certeza${c.sentidoLocal?' · lido neste computador':''}">↖ SAINDO</span>`:c.sentido==='falha'?`<span class="tag ind" title="${esc(c.sentidoErro||'')}">⚠ FALHA</span>`:c.sentido==='indefinido'?`<span class="tag ind" title="${Math.round((c.sentidoConf||0)*100)}% de certeza (abaixo de 80%)${c.sentidoLocal?' · lido neste computador':''}">? INDEFINIDO</span>`:(on&&c.cadastrada&&c.ts&&Date.now()-c.ts<120000?'<span class="mut">analisando…</span>':'');
+const salaBtn=p=>{const s=(garEst.salas||{})[p]||'',n=(garVagas[p]||[]).length;return (s?` <span class="chip" title="Sala vinculada a esta placa">🏢 Sala ${esc(s)}</span>`:' <span class="mut">sem sala</span>')+(s||n?` <button class="sec peq" title="Ver as vagas ligadas a esta sala" onclick="verVagasPlaca('${esc(p)}')">🅿️ Vagas</button>`:'');};
+let garT=0;
 const junta=(n,o)=>esc(n)+(o&&!String(n||'').includes(o)?' · '+esc(o):'');
 const fmt=ts=>new Date(ts).toLocaleString('pt-BR');
 let vistos=new Set(),primeira=true,estado={},listaCap=[],vCache=[];
@@ -342,7 +339,10 @@ window.abrirVis=id=>{const c=listaCap.find(x=>x.id===id);if(!c)return alert('Lei
 window.abrirErro=id=>{const c=listaCap.find(x=>x.id===id);if(!c)return alert('Leitura não encontrada.');
   dialogo('Marcar como erro de leitura',`<p class="mut" style="margin:0 0 6px">Placa lida <span class="placa" style="font-size:15px">${esc(c.placa)}</span> · ${fmt(c.ts)}</p><p class="mut" style="margin:0">A câmera leu a placa errada. A leitura fica marcada no histórico e deixa de contar como "não cadastrada".</p><label>Observação (opcional, ex.: placa correta)</label><input id="dvO" autocomplete="off">`,
     async()=>{const r=await api('POST','/api/visitante',{id,tipo:'erro',obs:$('dvO').value});if(r.erro){alert(r.erro);return false;}atualizar();},'Marcar erro');};
-window.desfazerVis=async id=>{if(!confirm('Desfazer a marcação desta leitura (visitante ou erro de leitura)?'))return;const r=await api('DELETE','/api/visitante?id='+encodeURIComponent(id));if(r.erro)alert(r.erro);atualizar();};
+window.abrirBarrado=id=>{const c=listaCap.find(x=>x.id===id);if(!c)return alert('Leitura não encontrada.');
+  dialogo('⛔ Marcar como barrado',`<p class="mut" style="margin:0 0 6px">Placa <span class="placa" style="font-size:15px">${esc(c.placa)}</span> · ${fmt(c.ts)}</p><p class="mut" style="margin:0">O carro tentou entrar sem ter vaga aqui. Fica registrado no dia e a placa continua marcada como <b>barrada por 12 horas</b>.</p><label>Observação (opcional, ex.: sem vaga na sala 503)</label><input id="dvO" autocomplete="off">`,
+    async()=>{const r=await api('POST','/api/visitante',{id,tipo:'barrado',obs:$('dvO').value});if(r.erro){alert(r.erro);return false;}atualizar();},'Marcar barrado');};
+window.desfazerVis=async id=>{if(!confirm('Desfazer a marcação desta leitura (visitante, erro de leitura ou barrado)?'))return;const r=await api('DELETE','/api/visitante?id='+encodeURIComponent(id));if(r.erro)alert(r.erro);atualizar();};
 
 function mostrarModo(podeCancelar){$('login').classList.add('hide');$('app').classList.add('hide');$('modoTela').classList.remove('hide');$('mCanc').classList.toggle('hide',!podeCancelar);$('mErr').classList.add('hide');$('mRForm').classList.add('hide');}
 async function init(){estado=await api('GET','/api/estado');
@@ -361,30 +361,23 @@ $('bDemo').onclick=async()=>{await api('POST','/api/login',{demo:true});vistos=n
 $('bSair').onclick=async()=>{await api('POST','/api/logout');vistos=new Set();primeira=true;init();};
 document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-t]').forEach(x=>x.classList.toggle('on',x===b));['cap','his','vei','sal','con','cfg'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='vei')carregarVeic();if(b.dataset.t==='sal')carregarSalas();if(b.dataset.t==='cfg')carregarSl();if(b.dataset.t==='con')carregarRc();});
 
-const capKey=()=>$('filtro').value+'|'+$('periodo').value+'|'+$('busca').value;
-let capBusy='',capBusyT=0;
 async function atualizar(){if(!estado.conectado)return;
-  const f=$('filtro').value,per=$('periodo').value,key=capKey();
-  if(capBusy===key&&Date.now()-capBusyT<15000)return;   // já há uma consulta igual em andamento (evita empilhar pedidos lentos)
-  capBusy=key;capBusyT=Date.now();let r;
-  try{r=await api('GET','/api/capturas?status='+f+'&periodo='+per+'&q='+encodeURIComponent($('busca').value));}finally{if(capBusy===key)capBusy='';}
-  if(key!==capKey())return;   // o filtro mudou enquanto a resposta vinha: descarta a resposta antiga (senão ela sobrescreve o que foi escolhido agora)
+  const f=$('filtro').value,per=$('periodo').value;const r=await api('GET','/api/capturas?status='+f+'&periodo='+per+'&q='+encodeURIComponent($('busca').value));
   if(!r.lista){$('aviso').textContent=r.erro||'Sem resposta do sistema.';$('aviso').classList.remove('hide');return;}
   {const a=$('sentAviso'),m=r.sentidoOn===undefined?'Este computador (ou o principal que você está vendo) está numa versão sem a detecção de sentido. Atualize os arquivos.':(r.sentidoMsg||'');a.textContent=m?'🧭 Sentido: '+m:'';a.classList.toggle('hide',!m);}
-  aplicarRecursos(r.recursos);listaCap=r.lista;
-  // contadores: se a lista veio inteira, conta a partir dela (sempre bate com o que está na tela); senão usa os totais do servidor
-  const L=r.lista,inteira=per==='recentes'||L.length>=(r.total||0),nCad=inteira?L.filter(c=>c.cadastrada).length:(r.cadastradas||0),nVis=inteira?L.filter(c=>!c.cadastrada&&c.visitante).length:(r.visitantes||0),nErr=inteira?L.filter(c=>!c.cadastrada&&!c.visitante&&c.erro).length:(r.erros||0),nTot=inteira?L.length:(r.total||0);
-  $('sTot').textContent=nTot;$('sTotL').textContent=per==='hoje'?'leituras hoje':'leituras (recentes)';$('sOk').textContent=nCad;$('sVis').textContent=nVis;$('sErr').textContent=nErr;$('sBad').textContent=Math.max(0,nTot-nCad-nVis-nErr);
-  const estilo=c=>c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok';
-  const botoes=(c,peq)=>c.cadastrada?'':(c.visitante||c.erro)?`<button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="desfazerVis(this.dataset.id)">Desfazer</button>`:`<button class="peq soprincipal" data-id="${esc(c.id)}" onclick="abrirVis(this.dataset.id)">👤 Visitante</button> <button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button>`;
-  const detalhe=c=>c.cadastrada?junta(c.nome,c.obs):c.visitante?'Visita à sala '+esc(c.visitante.sala)+(c.visitante.obs?' · '+esc(c.visitante.obs):''):c.erro?'Erro de leitura'+(c.erroObs?' · '+esc(c.erroObs):''):'<span class="dash">—</span>';
+  aplicarRecursos(r.recursos);listaCap=r.lista;$('sTot').textContent=r.total;$('sTotL').textContent=per==='hoje'?'leituras hoje':'leituras (recentes)';$('sOk').textContent=r.cadastradas;$('sVis').textContent=r.visitantes||0;$('sErr').textContent=r.erros||0;$('sBar').textContent=r.barrados||0;$('sBad').textContent=r.total-r.cadastradas-(r.visitantes||0)-(r.erros||0);
+  if(Date.now()-garT>15000){garT=Date.now();await garLer();}
+  const estilo=c=>c.barrado?'bar':c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok';
+  const btB=c=>`<button class="peq soprincipal" style="background:#9a3412" data-id="${esc(c.id)}" onclick="abrirBarrado(this.dataset.id)">⛔ Barrado</button>`,btD=c=>`<button class="sec peq soprincipal" data-id="${esc(c.marcaId||c.id)}" onclick="desfazerVis(this.dataset.id)">Desfazer</button>`;
+  const botoes=(c,peq)=>c.barrado?btD(c):c.cadastrada?btB(c):(c.visitante||c.erro)?btD(c):`<button class="peq soprincipal" data-id="${esc(c.id)}" onclick="abrirVis(this.dataset.id)">👤 Visitante</button> <button class="sec peq soprincipal" data-id="${esc(c.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button> ${btB(c)}`;
+  const detalhe=c=>c.barrado?(c.cadastrada?junta(c.nome,c.obs)+' · ':'')+'<b style="color:#fb923c">Barrado</b>'+(c.barrado.obs?': '+esc(c.barrado.obs):''):c.cadastrada?junta(c.nome,c.obs):c.visitante?'Visita à sala '+esc(c.visitante.sala)+(c.visitante.obs?' · '+esc(c.visitante.obs):''):c.erro?'Erro de leitura'+(c.erroObs?' · '+esc(c.erroObs):''):'—';
   $('tb').innerHTML=r.lista.map(c=>{const novo=!primeira&&!vistos.has(c.id);vistos.add(c.id);
-    const tag=c.cadastrada?'<span class="tag ok">CADASTRADA</span>':c.visitante?'<span class="tag vis">VISITANTE</span>':c.erro?'<span class="tag err">ERRO DE LEITURA</span>':'<span class="tag bad">NÃO CADASTRADA</span>';
-    return `<tr class="${estilo(c)} ${novo?'novo':''}"><td>${c.img?`<img class="th" src="${src(c.img)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.remove()">`:''}</td><td><span class="placa">${esc(c.placa)}</span></td><td>${fmt(c.ts)}</td><td>${esc(c.camera)||'—'}</td><td>${tag}</td><td>${sentTag(c,r.sentidoOn)}</td><td>${detalhe(c)}</td><td>${botoes(c)}</td></tr>`}).join('');
+    const tag=c.barrado?'<span class="tag bar">⛔ BARRADO</span>':c.cadastrada?'<span class="tag ok">CADASTRADA</span>':c.visitante?'<span class="tag vis">VISITANTE</span>':c.erro?'<span class="tag err">ERRO DE LEITURA</span>':'<span class="tag bad">NÃO CADASTRADA</span>';
+    return `<tr class="${estilo(c)} ${novo?'novo':''}"><td>${c.img?`<img class="th" src="${src(c.img)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.remove()">`:''}</td><td><span class="placa">${esc(c.placa)}</span></td><td>${fmt(c.ts)}</td><td>${esc(c.camera)||'—'}</td><td>${tag}</td><td>${sentTag(c,r.sentidoOn)}</td><td>${detalhe(c)}</td><td>${botoes(c)}</td><td class="cSala">${c.cadastrada?salaBtn(c.placa):''}</td></tr>`}).join('');
   const u=r.lista[0];$('ultima').classList.toggle('hide',!u);
-  if(u){const cor=u.cadastrada?'var(--ok)':u.visitante?'#fbbf24':u.erro?'#cbd5e1':'#fca5a5',tit=u.cadastrada?'CADASTRADA':u.visitante?'VISITANTE':u.erro?'ERRO DE LEITURA':'NÃO CADASTRADA',
-    det=u.cadastrada||u.visitante||u.erro?detalhe(u):'Veículo não consta na lista',
-    bt=(u.cadastrada||u.visitante||u.erro)?'':`<div style="margin-top:8px"><button class="soprincipal" data-id="${esc(u.id)}" onclick="abrirVis(this.dataset.id)">👤 É visitante — informar a sala</button> <button class="sec soprincipal" data-id="${esc(u.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button></div>`;
+  if(u){const cor=u.barrado?'#fb923c':u.cadastrada?'var(--ok)':u.visitante?'#fbbf24':u.erro?'#cbd5e1':'#fca5a5',tit=u.barrado?'⛔ BARRADO':u.cadastrada?'CADASTRADA':u.visitante?'VISITANTE':u.erro?'ERRO DE LEITURA':'NÃO CADASTRADA',
+    det=u.cadastrada||u.visitante||u.erro||u.barrado?detalhe(u)+(u.cadastrada?salaBtn(u.placa):''):'Veículo não consta na lista',
+    bt=u.barrado?'':(u.cadastrada)?`<div style="margin-top:8px">${btB(u)}</div>`:(u.visitante||u.erro)?'':`<div style="margin-top:8px">${btB(u)} <button class="soprincipal" data-id="${esc(u.id)}" onclick="abrirVis(this.dataset.id)">👤 É visitante — informar a sala</button> <button class="sec soprincipal" data-id="${esc(u.id)}" onclick="abrirErro(this.dataset.id)">⚠️ Erro de leitura</button></div>`;
     $('ultima').innerHTML=`<div class="ultima ${estilo(u)}">${u.img?`<img src="${src(u.img)}" style="width:190px;height:107px;object-fit:cover;border-radius:8px" onerror="this.remove()">`:''}<span class="placa">${esc(u.placa)}</span><div><b style="color:${cor}">${tit}</b> ${sentTag(u,r.sentidoOn)}<div>${det}</div><span>${fmt(u.ts)} · ${esc(u.camera)||'—'}</span>${bt}</div></div>`;}
   primeira=false;
   $('vazio').textContent=r.lista.length?'':($('periodo').value==='hoje'&&!estado.demo?'Nenhuma leitura hoje ainda. (Para ver as anteriores, troque para "300 mais recentes" ou use a aba Histórico.)':estado.demo?'Aguardando leituras de demonstração (uma a cada ~6 s)…':'Nenhuma leitura ainda. Configure a consulta na aba Conexão ou importe um CSV.');
@@ -475,7 +468,7 @@ const hoje=()=>new Date().toLocaleDateString('sv');
 const hQ=()=>`de=${$('hDe').value}&ate=${$('hAte').value||$('hDe').value}&placa=${encodeURIComponent($('hP').value)}&status=${$('hS').value==='nao'?'nao':$('hS').value}`;
 async function hBuscar(){const r=await api('GET','/api/historico?'+hQ());
   $('hRes').innerHTML=r.total?`<b>${r.total}</b> passagens · <b>${r.placas}</b> placas diferentes · <span style="color:var(--ok)">${r.cadastradas} cadastradas</span> · <span style="color:#fca5a5">${r.total-r.cadastradas} não cadastradas</span>${r.total>3000?' · mostrando as 3000 mais recentes (a planilha traz todas)':''}`:'Nenhuma passagem encontrada nesse filtro.';
-  $('hTb').innerHTML=r.lista.map(c=>`<tr class="${c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok'}"><td>${c.foto?`<img class="th" src="${src('foto:'+c.foto)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.remove()">`:''}</td><td>${esc(c.hora)}</td><td><span class="placa">${esc(c.placa)}</span></td><td><span class="tag ${c.cadastrada?'ok':c.visitante?'vis':c.erro?'err':'bad'}">${c.cadastrada?'CADASTRADA':c.visitante?'VISITANTE':c.erro?'ERRO DE LEITURA':'NÃO CADASTRADA'}</span></td><td>${sentTag(c,false)}</td><td>${c.cadastrada||c.visitante||c.erro?junta(c.nome,c.obs):'<span class="dash">—</span>'}</td><td>${esc(c.camera)||'—'}</td></tr>`).join('');}
+  $('hTb').innerHTML=r.lista.map(c=>`<tr class="${c.barrado?'bar':c.cadastrada?'ok':c.visitante?'vis':c.erro?'erro':'nok'}"><td>${c.foto?`<img class="th" src="${src('foto:'+c.foto)}" onclick="window.open(this.src)" style="cursor:zoom-in" onerror="this.replaceWith(document.createTextNode('—'))">`:'—'}</td><td>${esc(c.hora)}</td><td><span class="placa">${esc(c.placa)}</span></td><td><span class="tag ${c.barrado?'bar':c.cadastrada?'ok':c.visitante?'vis':c.erro?'err':'bad'}">${c.barrado?'⛔ BARRADO':c.cadastrada?'CADASTRADA':c.visitante?'VISITANTE':c.erro?'ERRO DE LEITURA':'NÃO CADASTRADA'}</span></td><td>${sentTag(c,false)}</td><td>${c.cadastrada||c.visitante||c.erro||c.barrado?junta(c.nome,c.obs):'—'}</td><td>${esc(c.camera)||'—'}</td></tr>`).join('');}
 $('hDe').value=$('hAte').value=hoje();
 $('hB').onclick=hBuscar;$('hP').onkeydown=e=>{if(e.key==='Enter')hBuscar();};
 $('hHoje').onclick=()=>{$('hDe').value=$('hAte').value=hoje();hBuscar();};
@@ -638,6 +631,10 @@ window.abrirVinculo=sala=>{
   $('dlgCorpo').onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
   const des=()=>{const q=$('dvQ').value.trim().toLowerCase();$('dvLista').innerHTML=salasCache.lista.filter(x=>n(x.sala)!==n(sala)&&(!q||x.sala.toLowerCase().includes(q)||sel.has(n(x.sala)))).map(x=>{const o=x.vinculadas.filter(v=>n(v)!==n(sala));return `<label class="vagaItem"><input type="checkbox" value="${esc(x.sala)}" ${sel.has(n(x.sala))?'checked':''}> <b>${esc(x.sala)}</b>${x.vagasProprias.length?` <span class="mut">${x.vagasProprias.length} vaga${x.vagasProprias.length>1?'s':''}</span>`:' <span class="mut">sem vaga</span>'}${o.length&&!sel.has(n(x.sala))?` <span class="mut">· hoje vinculada a ${o.map(esc).join(', ')}</span>`:''}</label>`;}).join('')||'<p class="mut" style="padding:10px;margin:0">Nenhuma sala encontrada.</p>';$('dvCont').textContent=sel.size+(sel.size===1?' sala vinculada':' salas vinculadas');};
   $('dvQ').oninput=des;$('dvLista').onchange=e=>{if(e.target.type==='checkbox'){const k=n(e.target.value);e.target.checked?sel.add(k):sel.delete(k);$('dvCont').textContent=sel.size+(sel.size===1?' sala vinculada':' salas vinculadas');}};des();};
+window.verVagasPlaca=async p=>{await garLer();
+  const sala=(garEst.salas||{})[p]||'',ids=garVagas[p]||[],n=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,''),grupo=((garEst.grupos||[]).find(g=>g.some(x=>n(x)===n(sala)))||[]).filter(x=>n(x)!==n(sala)),oc=garEst.ocupacao||{};
+  const dentro=id=>{const o=oc[id];return o?(Array.isArray(o)?o:[o]).map(x=>x.placa||x).filter(Boolean):[];};
+  dialogo('Vagas da placa '+p,`<p style="margin:0 0 8px"><span class="placa" style="font-size:16px">${esc(p)}</span> ${sala?'<span class="chip">🏢 Sala '+esc(sala)+'</span>':'<span class="mut">sem sala</span>'}</p>${grupo.length?`<p class="mut" style="margin:0 0 8px">🔗 Salas vinculadas (dividem as vagas): ${grupo.map(esc).join(', ')}</p>`:''}${ids.length?`<div>${ids.map(id=>{const d=dentro(id);return `<div class="vagaItem" style="cursor:default"><b>${esc(vagaRot(id))}</b> <span class="mut">${d.length?'· ocupada por '+d.map(esc).join(', '):'· livre'}</span></div>`;}).join('')}</div>`:'<p class="mut">Nenhuma vaga ligada a esta sala.</p>'}`,()=>{},'Fechar');};
 window.abrirVagasSala=sala=>{
   const todas=Garagens.todasVagas(),sd=garEst.salaDaVaga||{},n=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,''),sel=new Set(todas.filter(v=>n(sd[v.id])===n(sala)).map(v=>v.id));
   dialogo('Vagas da sala '+sala,`<p class="mut" style="margin:0 0 8px">Marque as vagas desta sala. Uma vaga marcada que já era de outra sala passa para esta. Os carros da sala dividem estas vagas.</p><input id="dvQ" placeholder="🔍 Filtrar: G3, S-14, sala 503…" autocomplete="off"><div id="dvLista" style="max-height:320px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div><p class="mut" id="dvCont" style="margin:8px 0 0"></p>`,
